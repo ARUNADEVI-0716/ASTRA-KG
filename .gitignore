@@ -21,6 +21,7 @@ node_modules/
 
 # Wikidata API response archives and extracted run datasets
 /data/raw/wikidata/run-*/
+/data/raw/wikidata/.dataset.lock
 
 # Local configuration and credentials
 .env

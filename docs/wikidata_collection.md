@@ -4,10 +4,11 @@ Milestone 3.1 collects Wikidata metadata for mission discovery and catalog enric
 
 ## Run the collector
 
-From the repository root with Python 3.11, run the 20-item pilot and review the extracted CSV and JSON report.
+From the repository root with Python 3.11, run the incremental collector. `--limit` is the total unique-ID target, between 1 and 100, including IDs already archived.
 
 ```sh
-python -m pipeline.collectors.wikidata_collector --limit 20 --page-size 10
+python -m pipeline.collectors.wikidata_dataset --limit 100 --page-size 10 --interval 2
+python -m pipeline.collectors.wikidata_dataset --merge-only
 python -m unittest discover -s tests -v
 ```
 
@@ -51,8 +52,16 @@ Each populated metadata cell contains a JSON array of objects with a `value` and
 
 ## Artifacts and pilot result
 
-The collector writes the latest audit report to [data/evaluation/wikidata_query_audit_report.json](../data/evaluation/wikidata_query_audit_report.json). The [first pilot report](../data/evaluation/wikidata_collection_report.json) is kept separately. When response bodies are received, the collector archives them under `data/raw/wikidata/run-*/`. The same run directory contains `missions.csv` when at least one entity was extracted. Reruns produce independent snapshots. Completed batches are retained after an endpoint failure, and incomplete or empty runs exit with a nonzero code.
+The [first pilot report](../data/evaluation/wikidata_collection_report.json) and [audit pilot report](../data/evaluation/wikidata_query_audit_report.json) remain separate historical records. Both live pilots returned the same 20 Wikidata IDs.
 
-The report records request attempts and errors, failures by stage, counts by first discovery scope, duplicate candidate occurrences encountered during selection, repeated metadata values, sample rows, and per-field completeness. Completeness is the percentage of exported rows with a populated field and is undefined for zero rows.
+| Output | Contents |
+| --- | --- |
+| `data/raw/wikidata/run-*/` | One archive per attempt, with a start record, numbered raw SPARQL responses, completed `batch-*.csv` checkpoints, and `missions.csv` and `collection_report.json` when finalization reaches those steps. |
+| `data/processed/wikidata_missions.csv` | Consolidated CSV with one row per QID and a JSON `retrieval_history` column. |
+| `data/evaluation/wikidata_consolidated_report.json` | Field completeness, distinct IDs, duplicate observations, per-run counts, and failures. Completeness is undefined for zero rows. |
 
-Both live pilots returned the same 20 Wikidata IDs. The audit completed in eight requests with zero failures. No 500-item run was performed. Automated tests use clearly labelled mocked responses and temporary output paths.
+The consolidated CSV unions distinct values per QID and field. Each value uses the latest available label. Each observation retains its archive path, Wikidata page URL, and retrieval time. The row-level retrieval time is the most recent observation. A later blank field does not erase an earlier observation. Arrays can therefore contain conflicting values from different dates. The original pilot's direct `P582` values and unsupported mission status values are excluded from the consolidated fields and remain available in the original snapshots.
+
+After an interruption or endpoint failure, rerun the same command. The collector rebuilds from committed batches, scans discovery pages again, and skips metadata requests for IDs already archived. A response received before its batch was committed may be requested again. Reaching a lower target than the existing ID count leaves all observed IDs in the consolidated dataset. The command exits nonzero if collection fails or falls short of its target, and Ctrl+C returns exit code 130. The consolidated outputs can be rebuilt independently of the network. Automated tests use mocked responses and temporary output paths.
+
+The first incremental live run added 80 IDs to reach 100 unique IDs across 120 observations. One metadata request disconnected and succeeded on retry. The report includes the consolidated CSV's SHA-256. Run folders are ignored by Git by default and are required to reproduce the consolidated dataset without the network.

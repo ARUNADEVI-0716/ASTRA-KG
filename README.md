@@ -10,6 +10,8 @@ Milestone 2 adds structural validation for the five prototype CSVs in [data/proc
 
 Milestone 3.1 adds a Wikidata mission metadata collector with response archiving and quality reporting. Milestone 3.1.1 audits the property mappings and compares two live runs of the same 20 Wikidata items. The prototype CSVs remain the inputs to seed validation.
 
+Milestone 3.1.2 expands the resumable Wikidata dataset to 100 unique IDs and adds per-ID retrieval history and a consolidated quality report.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
@@ -49,12 +51,12 @@ See the [data dictionary](docs/data_dictionary.md) for the CSV schema and the [v
 
 ## Collect Wikidata mission metadata
 
-Run a live pilot from the repository root with Python 3.11.
+Run from the repository root with Python 3.11. The limit is the total number of unique Wikidata IDs requested in the consolidated dataset.
 
 ```sh
-python -m pipeline.collectors.wikidata_collector --limit 20 --page-size 10
+python -m pipeline.collectors.wikidata_dataset --limit 100 --page-size 10 --interval 2
 ```
 
-Inspect the [audit pilot report](data/evaluation/wikidata_query_audit_report.json) and the extracted CSV path it lists. The [first pilot report](data/evaluation/wikidata_collection_report.json) is kept separately. See the [collection guide](docs/wikidata_collection.md) for execution and the [property audit](docs/wikidata_property_mapping.md) for the coverage comparison.
+Rerun the command to resume, or append `--merge-only` to rebuild the [consolidated CSV](data/processed/wikidata_missions.csv) and [quality report](data/evaluation/wikidata_consolidated_report.json) from local archives without network access. See the [collection guide](docs/wikidata_collection.md) for the archive layout and merge rules.
 
 The [project scope](docs/project_scope.md) defines planned behavior, evidence handling, and limitations.

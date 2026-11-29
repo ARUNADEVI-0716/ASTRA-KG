@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter, deque
+from contextlib import contextmanager
 import csv
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -12,7 +13,7 @@ import os
 from pathlib import Path
 import re
 from string import Template
-from tempfile import mkdtemp
+from tempfile import mkdtemp, NamedTemporaryFile
 import time
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -22,7 +23,6 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[2]
 QUERIES = Path(__file__).with_name("queries")
 RAW_DIR = ROOT / "data" / "raw" / "wikidata"
-REPORT_PATH = ROOT / "data" / "evaluation" / "wikidata_query_audit_report.json"
 ENDPOINT = "https://query.wikidata.org/sparql"
 USER_AGENT = "ASTRA-KG/0.1 (space mission metadata collector; Python urllib)"
 ENTITY_URI = re.compile(r"https?://www\.wikidata\.org/entity/(Q[1-9][0-9]*)")
@@ -52,6 +52,64 @@ class CollectionError(Exception):
 
 def utc_timestamp():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def artifact_path(path):
+    return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
+
+
+@contextmanager
+def dataset_lock(raw_dir):
+    """Serialize collection and consolidation commands sharing the archive."""
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    with (raw_dir / ".dataset.lock").open("a+b") as stream:
+        # The OS releases this advisory lock if the process exits.
+        stream.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(stream.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise OSError("Another Wikidata dataset command is running.") from exc
+        yield
+
+
+@contextmanager
+def atomic_output(path, *, binary=False):
+    """Publish a complete file with a same-directory atomic replacement."""
+    options = {} if binary else {"encoding": "utf-8", "newline": ""}
+    with NamedTemporaryFile(mode="wb" if binary else "w", dir=path.parent,
+                            prefix=".wikidata-", suffix=".tmp", delete=False,
+                            **options) as stream:
+        temporary = Path(stream.name)
+        try:
+            yield stream
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.close()
+            temporary.replace(path)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
+
+
+def write_json(path, document):
+    with atomic_output(path) as stream:
+        json.dump(document, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+
+
+def field_completeness(records, fields):
+    count = len(records)
+    result = {}
+    for field in fields:
+        present = sum(bool(record[field]) for record in records.values())
+        result[field] = {"present": present, "missing": count - present,
+                         "percent": round(100 * present / count, 2) if count else None}
+    return result
 
 
 def retry_after_seconds(header):
@@ -210,20 +268,22 @@ def extract_metadata(bindings, ids, retrieved_at):
     return records, repeated_values
 
 
-def write_csv(path, records):
+def write_csv(path, records, *, history=False):
     """Write one row per QID with JSON arrays in the populated metadata cells."""
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=CSV_FIELDS)
+    json_fields = (*METADATA_FIELDS, "retrieval_history") if history else METADATA_FIELDS
+    fields = (*CSV_FIELDS, "retrieval_history") if history else CSV_FIELDS
+    with atomic_output(path) as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         for qid in sorted(records):
             row = records[qid].copy()
-            for field in METADATA_FIELDS:
+            for field in json_fields:
                 row[field] = json.dumps(row[field], ensure_ascii=False) if row[field] else ""
             writer.writerow(row)
 
 
 def collect_missions(limit=20, page_size=25, *, client=None, raw_dir=RAW_DIR,
-                     report_path=REPORT_PATH, mode="live"):
+                     mode="live", previous_ids=frozenset()):
     """Collect a stratified sample and persist what was received, including failures."""
     if limit < 1 or not 1 <= page_size <= 50:
         raise ValueError("limit must be positive and page size must be 1–50")
@@ -247,20 +307,19 @@ def collect_missions(limit=20, page_size=25, *, client=None, raw_dir=RAW_DIR,
     duplicates = repeated_values = 0
     failures = []
     raw_files = []
-    run_dir = None
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    run_dir = Path(mkdtemp(prefix="run-", dir=raw_dir))
+    report_path = run_dir / "collection_report.json"
+    start = {"mode": mode, "started_at": started_at, "requested_limit": limit}
+    write_json(run_dir / "collection_start.json", start)
+    skipped_known = 0
     csv_path = None
-
-    def artifact_path(path):
-        return path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else str(path)
 
     def request_rows(query, stage):
         def archive(body):
-            nonlocal run_dir
-            if run_dir is None:
-                raw_dir.mkdir(parents=True, exist_ok=True)
-                run_dir = Path(mkdtemp(prefix="run-", dir=raw_dir))
             path = run_dir / f"{len(raw_files) + 1:03d}-{stage}.json"
-            path.write_bytes(body)
+            with atomic_output(path, binary=True) as stream:
+                stream.write(body)
             raw_files.append(artifact_path(path))
 
         return client.select(query, archive, stage=stage)
@@ -285,7 +344,9 @@ def collect_missions(limit=20, page_size=25, *, client=None, raw_dir=RAW_DIR,
                     offsets[scope] = offsets[scope] + len(ids) if len(ids) == discovery_size else -1
                 if buffer:
                     qid = buffer.popleft()
-                    if qid in seen_ids:
+                    if qid in previous_ids:
+                        skipped_known += 1
+                    elif qid in seen_ids:
                         duplicates += 1
                     else:
                         seen_ids.add(qid)
@@ -299,6 +360,8 @@ def collect_missions(limit=20, page_size=25, *, client=None, raw_dir=RAW_DIR,
                 query = metadata.substitute(missions=" ".join(f"wd:{qid}" for qid in pending))
                 batch, skipped = extract_metadata(request_rows(query, stage), set(pending),
                                                   utc_timestamp())
+                if batch:
+                    write_csv(run_dir / f"batch-{len(raw_files):03d}.csv", batch)
                 repeated_values += skipped
                 records.update(batch)
                 for qid in batch:
@@ -316,33 +379,27 @@ def collect_missions(limit=20, page_size=25, *, client=None, raw_dir=RAW_DIR,
         csv_path = run_dir / "missions.csv"
         write_csv(csv_path, records)
     count = len(records)
-    completeness = {}
-    for field in CSV_FIELDS:
-        present = sum(bool(record[field]) for record in records.values())
-        completeness[field] = {
-            "present": present, "missing": count - present,
-            "percent": round(100 * present / count, 2) if count else None,
-        }
     if failures:
         status = "partial" if records else "failed"
     else:
         status = "completed" if records else "empty"
     report = {
-        "mode": mode,
+        **start,
         "status": status,
-        "started_at": started_at,
         "finished_at": utc_timestamp(),
         "source": {"name": "Wikidata Query Service", "endpoint": ENDPOINT,
                    "entity_url_template": "https://www.wikidata.org/wiki/{wikidata_id}"},
-        "requested_limit": limit,
+        "run_id": run_dir.name,
+        "report_path": artifact_path(report_path),
         "metadata_batch_size": page_size,
         "discovery_page_size": discovery_size,
         "unique_candidates": len(seen_ids),
         "unique_missions": count,
         "missions_by_first_discovery_scope": scope_counts,
         "duplicate_discovery_occurrences": duplicates,
+        "previously_collected_occurrences_skipped": skipped_known,
         "duplicate_metadata_values": repeated_values,
-        "field_completeness": completeness,
+        "field_completeness": field_completeness(records, CSV_FIELDS),
         "unsupported_fields": UNSUPPORTED_FIELDS,
         "request_attempts": client.attempt_count - before_attempts,
         "request_errors": client.request_errors[before_errors:],
@@ -351,8 +408,7 @@ def collect_missions(limit=20, page_size=25, *, client=None, raw_dir=RAW_DIR,
         "extracted_csv": artifact_path(csv_path) if csv_path else None,
         "sample_records": [records[qid] for qid in sorted(records)[:3]],
     }
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json(report_path, report)
     return report
 
 
@@ -371,12 +427,14 @@ def main(argv=None):
     try:
         client = SparqlClient(user_agent=user_agent, timeout=args.timeout, retries=args.retries,
                               interval=args.interval)
-        report = collect_missions(args.limit, args.page_size, client=client)
+        with dataset_lock(RAW_DIR):
+            report = collect_missions(args.limit, args.page_size, client=client)
     except ValueError as exc:
         parser.error(str(exc))
     except OSError as exc:
         parser.exit(1, f"Could not read queries or write collection artifacts: {exc}\n")
-    print(f"{report['status']}: {report['unique_missions']} unique missions. Report: {REPORT_PATH}")
+    print(f"{report['status']}: {report['unique_missions']} unique missions. "
+          f"Report: {report['report_path']}")
     return int(report["status"] != "completed")
 
 

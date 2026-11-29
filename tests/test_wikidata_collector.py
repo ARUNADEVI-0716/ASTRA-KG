@@ -51,7 +51,7 @@ class WikidataCollectorTests(unittest.TestCase):
     def collect_mocked(self, opener, *, limit=3, page_size=1):
         client = SparqlClient(opener=opener, interval=0, sleep=Mock())
         return collect_missions(limit, page_size, client=client, raw_dir=self.directory / "raw",
-                                report_path=self.directory / "report.json", mode="mocked")
+                                mode="mocked")
 
     def test_successful_response_and_missing_optional_fields(self):
         rows = [metadata_row("Q900000001", "mission_name", "Mock mission")]
@@ -197,7 +197,8 @@ class WikidataCollectorTests(unittest.TestCase):
                 self.assertEqual(opener.call_count, 1)
 
     def test_pagination_deduplication_csv_repeatability_and_seed_preservation(self):
-        seed_files = sorted((ROOT / "data" / "processed").glob("*.csv"))
+        seed_files = [ROOT / "data" / "processed" / f"{table}.csv"
+                      for table in ("missions", "failures", "lessons", "sources", "relationships")]
         seed_hashes = {path.name: sha256(path.read_bytes()).hexdigest() for path in seed_files}
         self.assertEqual(len(seed_hashes), 5)
         requested_lunar_offsets = []
@@ -253,7 +254,7 @@ class WikidataCollectorTests(unittest.TestCase):
         ])
         client = SparqlClient(opener=opener, retries=0, interval=0)
         report = collect_missions(2, 1, client=client, raw_dir=self.directory / "raw",
-                                  report_path=self.directory / "report.json", mode="mocked")
+                                  mode="mocked")
         self.assertEqual(report["status"], "partial")
         self.assertEqual(report["unique_missions"], 1)
         self.assertEqual(report["failures"], [{"stage": "discovery-mars", "error": "HTTP 503"}])
