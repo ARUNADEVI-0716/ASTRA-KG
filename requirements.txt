@@ -1,0 +1,2 @@
+# Target runtime: Python 3.11
+# Milestone 1 has no third-party dependencies.

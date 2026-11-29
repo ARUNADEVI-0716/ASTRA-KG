@@ -1,0 +1,45 @@
+# Python environments and build outputs
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+node_modules/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+credentials/
+secrets/
+credentials.json
+secrets.json
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Temporary and local editor files
+*.tmp
+*.temp
+*.log
+*.swp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
