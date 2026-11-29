@@ -6,7 +6,7 @@ ASTRA-KG aims to connect space missions, historical failures, engineering lesson
 
 ## Development status
 
-Milestone 1 establishes the repository structure, configuration template, and project documentation. The existing seed consists of five CSVs in [data/processed](data/processed/) covering missions, failures, lessons, relationships, and sources. It is a small prototype dataset. The pipeline, graph, analytics, retrieval, API, and interface are planned.
+Milestone 2 adds structural validation for the five prototype CSVs in [data/processed](data/processed/). The current dataset passes with one warning for an unreferenced source. Graph construction, analytics, retrieval, the API, and the interface are planned.
 
 ## Planned capabilities
 
@@ -32,8 +32,17 @@ Milestone 1 establishes the repository structure, configuration template, and pr
 | Backend and frontend | Expose query workflows and present an interactive graph with evidence details | FastAPI and a browser-based interface |
 | Evaluation | Assess evidence traceability, retrieval quality, and handling of insufficient evidence | Python-based evaluation |
 
-## Local setup for Milestone 1
+## Run seed validation and tests
 
-Use Python 3.11 for future development. This milestone has no runtime dependencies or services. The [configuration template](.env.example) reserves settings for future Neo4j and Gemini integration. Keep local credentials in an ignored environment file when those integrations are introduced.
+Run these commands from the repository root with Python 3.11. The validator and tests use the standard library.
+
+```sh
+python -m pipeline.validate_data
+python -m unittest discover -s tests -v
+```
+
+The validator writes [validation_report.json](data/evaluation/validation_report.json) and exits with code 1 when it finds critical errors. Warnings alone allow exit code 0. Use `--data-dir` and `--report` to validate another dataset or choose a different JSON output. Relative CLI paths resolve from the repository root.
+
+See the [data dictionary](docs/data_dictionary.md) for the CSV schema and the [validation report](docs/data_validation_report.md) for findings. The [configuration template](.env.example) reserves settings for future Neo4j and Gemini integration.
 
 The [project scope](docs/project_scope.md) defines planned behavior, evidence handling, and limitations.
