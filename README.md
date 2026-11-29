@@ -18,6 +18,8 @@ Milestone 3.2.2 adds rights-checked PDF downloads, page-level evidence, and unve
 
 Milestone 3.3.1 adds a bounded pilot of ten public NASA Lessons Learned Information System records. See the [LLIS inspection and collection guide](docs/nasa_llis_collection.md).
 
+Milestone 3.3.2 adds resumable LLIS discovery across eight engineering domains, a consolidated catalog, and keyword-based review labels. See the [expanded collection guide](docs/nasa_llis_collection.md#expanded-collection).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

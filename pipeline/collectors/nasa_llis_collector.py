@@ -124,8 +124,16 @@ def attachments(source):
 def parse_lesson(body, requested, retrieved_at):
     try:
         payload = json.loads(body)
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise LessonError("Invalid JSON lesson response or unexpected HTML") from exc
+    return parse_record(payload, requested, retrieved_at)
+
+
+def parse_record(payload, requested, retrieved_at, *, search_hit=False):
+    """Parse the same public lesson fields from a detail response or a search hit."""
+    try:
         source = payload["_source"]
-        if payload.get("found") is not True or not isinstance(source, dict):
+        if (not search_hit and payload.get("found") is not True) or not isinstance(source, dict):
             raise LessonError("Lesson is unavailable")
         actual = str(source.get("lesson_number"))
         if actual != requested or str(payload.get("_id")) != requested:
@@ -152,8 +160,8 @@ def parse_lesson(body, requested, retrieved_at):
             "attachments": attachments(source),
             "original_lesson_url": f"{ORIGIN}/lesson/{actual}", "retrieved_at": retrieved_at,
         }
-    except (KeyError, TypeError, AttributeError, UnicodeError, json.JSONDecodeError) as exc:
-        raise LessonError("Invalid JSON lesson response or unexpected HTML") from exc
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise LessonError("Unexpected LLIS lesson structure") from exc
 
 
 def request(client, route, accept):
@@ -260,7 +268,9 @@ def main(argv=None):
         selections = json.loads(args.selection.read_text(encoding="utf-8"))
         client = HttpClient(user_agent=AGENT, interval=args.interval,
                             opener=build_opener(NoRedirect()).open)
-        report = collect(selections, client=client)
+        report = collect(selections, client=client,
+                         output=OUTPUT.with_name("nasa_llis_manual_selection.csv"),
+                         report_path=REPORT.with_name("nasa_llis_manual_selection_report.json"))
     except (OSError, ValueError) as exc:
         parser.exit(1, f"LLIS collection could not start: {exc}\n")
     print(f"{report['records_extracted']} lessons extracted. Report: {REPORT}")

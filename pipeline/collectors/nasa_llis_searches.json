@@ -1,0 +1,105 @@
+[
+  {
+    "domain": "Propulsion and launch systems",
+    "term": "\"propulsion system\" OR \"launch vehicle\"",
+    "cues": [
+      "propulsion",
+      "launch vehicle",
+      "rocket engine",
+      "propellant",
+      "thruster",
+      "upper stage"
+    ]
+  },
+  {
+    "domain": "Thermal management",
+    "term": "\"thermal control\" OR \"thermal design\"",
+    "cues": [
+      "thermal control",
+      "thermal design",
+      "thermal model",
+      "heat transfer",
+      "thermal vacuum",
+      "thermal protection",
+      "coolant",
+      "sunshade"
+    ]
+  },
+  {
+    "domain": "Electrical and power systems",
+    "term": "\"electrical power\" OR \"solar array\"",
+    "cues": [
+      "electrical power",
+      "fuel cell",
+      "power supply",
+      "solar array",
+      "battery",
+      "power distribution",
+      "electrical grounding"
+    ]
+  },
+  {
+    "domain": "Communications",
+    "term": "\"telecommunications\" OR \"communications system\"",
+    "cues": [
+      "telecommunications",
+      "communications system",
+      "telemetry",
+      "downlink",
+      "uplink",
+      "antenna",
+      "radio frequency"
+    ]
+  },
+  {
+    "domain": "Navigation and guidance",
+    "term": "\"navigation\" OR \"guidance and control\"",
+    "cues": [
+      "navigation",
+      "guidance",
+      "attitude control",
+      "trajectory",
+      "inertial measurement",
+      "star tracker",
+      "orbit determination"
+    ]
+  },
+  {
+    "domain": "Systems engineering and integration",
+    "term": "\"systems engineering\" OR \"system integration\"",
+    "cues": [
+      "systems engineering",
+      "system integration",
+      "interface control",
+      "design review",
+      "configuration management",
+      "requirements management"
+    ]
+  },
+  {
+    "domain": "Testing and verification",
+    "term": "\"end-to-end test\" OR \"verification\"",
+    "cues": [
+      "verification",
+      "validation",
+      "qualification test",
+      "end-to-end test",
+      "acceptance test",
+      "test coverage",
+      "test procedure"
+    ]
+  },
+  {
+    "domain": "Reliability and risk management",
+    "term": "\"reliability\" OR \"risk management\"",
+    "cues": [
+      "reliability",
+      "risk management",
+      "fault tolerance",
+      "fault protection",
+      "failure analysis",
+      "failure mode",
+      "safe mode"
+    ]
+  }
+]
