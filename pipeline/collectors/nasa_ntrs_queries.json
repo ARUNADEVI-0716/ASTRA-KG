@@ -1,0 +1,42 @@
+[
+  {
+    "topic": "mission_engineering",
+    "term": "space mission design"
+  },
+  {
+    "topic": "spacecraft_subsystems",
+    "term": "spacecraft subsystem design"
+  },
+  {
+    "topic": "propulsion_launch",
+    "term": "spacecraft propulsion system"
+  },
+  {
+    "topic": "navigation_guidance",
+    "term": "spacecraft guidance and navigation"
+  },
+  {
+    "topic": "communications",
+    "term": "spacecraft communication system"
+  },
+  {
+    "topic": "thermal_management",
+    "term": "spacecraft thermal control"
+  },
+  {
+    "topic": "power",
+    "term": "spacecraft electrical power system"
+  },
+  {
+    "topic": "failures_anomalies",
+    "term": "mission failure investigation"
+  },
+  {
+    "topic": "verification",
+    "term": "spacecraft systems engineering verification"
+  },
+  {
+    "topic": "reliability_risk",
+    "term": "space mission reliability and risk"
+  }
+]

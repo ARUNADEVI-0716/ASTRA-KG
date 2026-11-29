@@ -12,6 +12,8 @@ Milestone 3.1 adds a Wikidata mission metadata collector with response archiving
 
 Milestone 3.1.2 expands the resumable Wikidata dataset to 100 unique IDs and adds per-ID retrieval history and a consolidated quality report.
 
+Milestone 3.2.1 adds a separate NASA Technical Reports Server citation catalog with public distribution metadata, source links, and collection history.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
@@ -58,5 +60,15 @@ python -m pipeline.collectors.wikidata_dataset --limit 100 --page-size 10 --inte
 ```
 
 Rerun the command to resume, or append `--merge-only` to rebuild the [consolidated CSV](data/processed/wikidata_missions.csv) and [quality report](data/evaluation/wikidata_consolidated_report.json) from local archives without network access. See the [collection guide](docs/wikidata_collection.md) for the archive layout and merge rules.
+
+## Collect NASA technical report metadata
+
+Run from the repository root with Python 3.11.
+
+```powershell
+python -m pipeline.collectors.nasa_ntrs_collector --limit 20 --page-size 2 --interval 2
+```
+
+See the [NTRS collection guide](docs/nasa_ntrs_collection.md) for the API mapping, run artifacts, pilot review, and expansion settings.
 
 The [project scope](docs/project_scope.md) defines planned behavior, evidence handling, and limitations.

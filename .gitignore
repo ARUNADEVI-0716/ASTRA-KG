@@ -19,9 +19,11 @@ dist/
 *.egg-info/
 node_modules/
 
-# Wikidata API response archives and extracted run datasets
+# External collector response archives and run datasets
 /data/raw/wikidata/run-*/
 /data/raw/wikidata/.dataset.lock
+/data/raw/nasa_ntrs/run-*/
+/data/raw/nasa_ntrs/.dataset.lock
 
 # Local configuration and credentials
 .env
