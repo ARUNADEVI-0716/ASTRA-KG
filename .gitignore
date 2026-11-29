@@ -26,6 +26,7 @@ node_modules/
 /data/raw/nasa_ntrs/.dataset.lock
 /data/raw/nasa_llis/run-*/
 /data/raw/nasa_llis/.dataset.lock
+/data/evaluation/.dataset.lock
 /data/raw/nasa_ntrs/pdfs/*
 !/data/raw/nasa_ntrs/pdfs/.gitkeep
 

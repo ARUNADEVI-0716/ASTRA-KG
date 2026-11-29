@@ -21,11 +21,7 @@ python -m unittest discover -s tests -v
 
 The [JSONL](../data/processed/nasa_llis_knowledge.jsonl) and [CSV](../data/processed/nasa_llis_knowledge.csv) contain one row per lesson. The [quality report](../data/evaluation/nasa_llis_extraction_report.json) counts records with populated fields, missing fields, withheld matches, and review status. The [review CSV](../data/evaluation/nasa_llis_knowledge_review.csv) provides one row per candidate with the source excerpt, adjacent context, field name, URL, and offsets.
 
-For human review, copy the review CSV to a separate file. Edit `verification_status` and optionally `review_note` while keeping `evidence_id` intact. Allowed statuses are `pending_review`, `verified`, `rejected`, and `needs_more_evidence`. Apply the decisions with the command below, using the path to the edited copy. Duplicate decisions and evidence IDs that no longer match the extraction are rejected. Rejected and uncertain candidates remain in the output with their review status.
-
-```powershell
-python -m pipeline.intelligence.lesson_extractor --review-decisions .\llis-review-decisions.csv
-```
+Use the [human review CLI](nasa_llis_human_review.md) to inspect the original source, validate evidence, and record decisions in a separate log.
 
 ## Results
 

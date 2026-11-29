@@ -22,6 +22,8 @@ Milestone 3.3.2 adds resumable LLIS discovery across eight engineering domains, 
 
 Milestone 3.3.3 maps the 100 LLIS lessons to structured knowledge records and produces an evidence-linked candidate review queue. See the [LLIS knowledge extraction guide](docs/nasa_llis_knowledge_extraction.md).
 
+Milestone 3.3.4 adds evidence validation, a human decision log, and a [review CLI](docs/nasa_llis_human_review.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
