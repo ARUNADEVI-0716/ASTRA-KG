@@ -20,6 +20,8 @@ Milestone 3.3.1 adds a bounded pilot of ten public NASA Lessons Learned Informat
 
 Milestone 3.3.2 adds resumable LLIS discovery across eight engineering domains, a consolidated catalog, and keyword-based review labels. See the [expanded collection guide](docs/nasa_llis_collection.md#expanded-collection).
 
+Milestone 3.3.3 maps the 100 LLIS lessons to structured knowledge records and produces an evidence-linked candidate review queue. See the [LLIS knowledge extraction guide](docs/nasa_llis_knowledge_extraction.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
