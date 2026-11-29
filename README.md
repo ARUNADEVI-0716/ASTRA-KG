@@ -24,6 +24,8 @@ Milestone 3.3.3 maps the 100 LLIS lessons to structured knowledge records and pr
 
 Milestone 3.3.4 adds evidence validation, a human decision log, and a [review CLI](docs/nasa_llis_human_review.md).
 
+Milestone 3.4.1 adds a separate 25-record ISRO launch and spacecraft catalog. See the [ISRO source inspection and collection guide](docs/isro_collection.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

@@ -1,0 +1,58 @@
+{
+  "listings": [
+    {
+      "kind": "launch",
+      "path": "LaunchMissions.html",
+      "selection": [
+        "PSLV-C61/EOS-09 Mission",
+        "PSLV-C60/SPADEX Mission",
+        "PSLV-C58/XPoSat Mission",
+        "PSLV-C57/Aditya-L1 Mission",
+        "LVM3 M4 / Chandrayaan-3 Mission",
+        "GSLV-F10 / EOS-03",
+        "GSLV-Mk III - M1 / Chandrayaan-2 Mission",
+        "PSLV-C30/AstroSat MISSION",
+        "PSLV-C25 /Mars Orbiter Mission",
+        "GSLV-F06 / GSAT-5P",
+        "PSLV-C11 /Chandrayaan-1",
+        "PSLV-C7 / CARTOSAT-2 / SRE-1",
+        "PSLV-D1 /IRS 1E"
+      ]
+    },
+    {
+      "kind": "spacecraft",
+      "path": "SpacecraftMissions.html",
+      "selection": [
+        "CHANDRAYAAN-1",
+        "MARS ORBITER MISSION",
+        "ASTROSAT",
+        "Chandrayaan-2",
+        "Chandrayaan-3",
+        "Aditya-L1",
+        "XPoSat",
+        "Aryabhatta",
+        "TES",
+        "SRE-1",
+        "IRS-1E",
+        "EOS-03 (GISAT-1)"
+      ]
+    }
+  ],
+  "additional_launch_listing": "PSLV_Launchers.html",
+  "details": [
+    {
+      "kind": "launch",
+      "name": "PSLV-C57/Aditya-L1 Mission",
+      "path": "ISRO_EN/PSLVC57_AdityaL1_PressRelease.html",
+      "field": "mission_outcome",
+      "pattern": "successfully launched the Aditya-L1 spacecraft"
+    },
+    {
+      "kind": "spacecraft",
+      "name": "MARS ORBITER MISSION",
+      "path": "ISRO_EN/MarsOrbiterMissionSpacecraft.html",
+      "field": "launch_date",
+      "pattern": "was launched\\s*onboard PSLV-C25 on (November 05, 2013)"
+    }
+  ]
+}
