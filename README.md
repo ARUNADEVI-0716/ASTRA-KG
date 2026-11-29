@@ -14,6 +14,8 @@ Milestone 3.1.2 expands the resumable Wikidata dataset to 100 unique IDs and add
 
 Milestone 3.2.1 adds a separate NASA Technical Reports Server citation catalog with public distribution metadata, source links, and collection history.
 
+Milestone 3.2.2 adds rights-checked PDF downloads, page-level evidence, and unverified engineering candidates for five NASA reports. See the [PDF processing guide](docs/nasa_pdf_processing.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
@@ -40,7 +42,7 @@ Milestone 3.2.1 adds a separate NASA Technical Reports Server citation catalog w
 
 ## Run seed validation and tests
 
-Run these commands from the repository root with Python 3.11. The validator and tests use the standard library.
+Run these commands from the repository root with Python 3.11. The seed validator uses the standard library. The full test suite requires the PDF dependency in `requirements.txt`.
 
 ```sh
 python -m pipeline.validate_data

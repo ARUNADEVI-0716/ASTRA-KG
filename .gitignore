@@ -24,6 +24,8 @@ node_modules/
 /data/raw/wikidata/.dataset.lock
 /data/raw/nasa_ntrs/run-*/
 /data/raw/nasa_ntrs/.dataset.lock
+/data/raw/nasa_ntrs/pdfs/*
+!/data/raw/nasa_ntrs/pdfs/.gitkeep
 
 # Local configuration and credentials
 .env

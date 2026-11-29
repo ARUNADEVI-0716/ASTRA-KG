@@ -1,0 +1,22 @@
+[
+  {
+    "citation_id": "19970011947",
+    "rationale": "The abstract describes a tether-separation investigation and lessons learned, making this the pilot's investigation source."
+  },
+  {
+    "citation_id": "19710010996",
+    "rationale": "The abstract identifies design and performance of the SERT 2 electrical power subsystem."
+  },
+  {
+    "citation_id": "19730018163",
+    "rationale": "The abstract covers spacecraft thermal design, testing, design criteria, and recommended practices."
+  },
+  {
+    "citation_id": "20100020864",
+    "rationale": "The abstract links spacecraft communications simulation to design validation and performance verification."
+  },
+  {
+    "citation_id": "20190002705",
+    "rationale": "The abstract surveys small-satellite mission failures and distinguishes partial, total, and launch-vehicle failures."
+  }
+]

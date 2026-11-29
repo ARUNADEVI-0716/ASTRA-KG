@@ -105,7 +105,8 @@ class HttpClient:
     """Sequential HTTP requests with bounded retries and response sizes."""
 
     def __init__(self, *, user_agent, timeout=25, retries=2, interval=2,
-                 opener=urlopen, sleep=time.sleep, clock=time.monotonic):
+                 opener=urlopen, sleep=time.sleep, clock=time.monotonic,
+                 max_response_bytes=MAX_RESPONSE_BYTES):
         if not math.isfinite(timeout) or timeout <= 0:
             raise ValueError("timeout must be finite and positive")
         if not math.isfinite(interval) or interval < 0 or not 0 <= retries <= 4:
@@ -117,6 +118,9 @@ class HttpClient:
         self.opener = opener
         self.sleep = sleep
         self.clock = clock
+        if max_response_bytes < 1:
+            raise ValueError("response size limit must be positive")
+        self.max_response_bytes = max_response_bytes
         self.next_request = 0
         self.attempt_count = 0
         self.request_errors = []
@@ -131,7 +135,7 @@ class HttpClient:
             wait_hint = 0
             try:
                 with self.opener(request, timeout=self.timeout) as response:
-                    body = response.read(MAX_RESPONSE_BYTES + 1)
+                    body = response.read(self.max_response_bytes + 1)
             except HTTPError as exc:
                 status = exc.code
                 wait_hint = retry_after_seconds(exc.headers.get("Retry-After")) if exc.headers else 0
@@ -143,8 +147,8 @@ class HttpClient:
                 reason = f"{type(exc).__name__}: {exc}"
             else:
                 self.next_request = self.clock() + self.interval
-                if len(body) > MAX_RESPONSE_BYTES:
-                    raise RequestError("Response exceeded the 16 MiB size limit.")
+                if len(body) > self.max_response_bytes:
+                    raise RequestError(f"Response exceeded the {self.max_response_bytes}-byte size limit.")
                 return body
 
             wait = max(2 ** attempt, wait_hint)
