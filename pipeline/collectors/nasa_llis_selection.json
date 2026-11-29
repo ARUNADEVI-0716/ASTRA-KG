@@ -1,0 +1,42 @@
+[
+  {
+    "lesson_id": "641",
+    "rationale": "Mars Climate Orbiter investigation and interface verification"
+  },
+  {
+    "lesson_id": "929",
+    "rationale": "Independent reviews and system verification after Mars Climate Orbiter"
+  },
+  {
+    "lesson_id": "938",
+    "rationale": "Mars Polar Lander transient-signal testing and verification gaps"
+  },
+  {
+    "lesson_id": "2536",
+    "rationale": "Mars Reconnaissance Orbiter thermal model and qualification margin"
+  },
+  {
+    "lesson_id": "485",
+    "rationale": "Mars Observer propulsion anomaly and design assurance"
+  },
+  {
+    "lesson_id": "4056",
+    "rationale": "Shuttle fuel-cell electrical power and thermal design"
+  },
+  {
+    "lesson_id": "10701",
+    "rationale": "Deep Impact lost-contact investigation and time-tagging uncertainty"
+  },
+  {
+    "lesson_id": "625",
+    "rationale": "Lewis spacecraft safe-mode failure and operational risk"
+  },
+  {
+    "lesson_id": "978",
+    "rationale": "Terra end-to-end spacecraft and ground communications testing"
+  },
+  {
+    "lesson_id": "6856",
+    "rationale": "Project systems-engineering verification of lessons implementation"
+  }
+]

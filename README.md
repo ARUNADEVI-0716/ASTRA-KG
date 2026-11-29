@@ -16,6 +16,8 @@ Milestone 3.2.1 adds a separate NASA Technical Reports Server citation catalog w
 
 Milestone 3.2.2 adds rights-checked PDF downloads, page-level evidence, and unverified engineering candidates for five NASA reports. See the [PDF processing guide](docs/nasa_pdf_processing.md).
 
+Milestone 3.3.1 adds a bounded pilot of ten public NASA Lessons Learned Information System records. See the [LLIS inspection and collection guide](docs/nasa_llis_collection.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
