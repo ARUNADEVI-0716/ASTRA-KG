@@ -19,6 +19,9 @@ dist/
 *.egg-info/
 node_modules/
 
+# Wikidata API response archives and extracted run datasets
+/data/raw/wikidata/run-*/
+
 # Local configuration and credentials
 .env
 .env.*

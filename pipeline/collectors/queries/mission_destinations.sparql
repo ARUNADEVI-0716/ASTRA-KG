@@ -1,0 +1,13 @@
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+
+SELECT DISTINCT ?mission WHERE {
+  ?mission wdt:P1444 wd:$destination .
+  FILTER EXISTS {
+    VALUES ?root { $classes }
+    ?mission wdt:P31/wdt:P279* ?root .
+  }
+}
+ORDER BY STR(?mission)
+LIMIT $limit
+OFFSET $offset

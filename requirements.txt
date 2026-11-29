@@ -1,2 +1,2 @@
 # Target runtime: Python 3.11
-# Milestone 1 has no third-party dependencies.
+# Validation and Wikidata collection use only the standard library.
