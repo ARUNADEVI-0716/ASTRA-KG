@@ -36,6 +36,8 @@ Milestone 3.4.2 adds a separate ESA mission catalog. Run `python -m pipeline.col
 
 Milestone 3.5 adds offline cross-source entity resolution. It groups compatible identities, retains conflicting observations, and links explicit NASA references while preserving engineering review status. The [integration guide](docs/entity_resolution.md) includes a synthetic-data quick start.
 
+Milestone 3.6 adds a versioned unified graph schema and validated CSV exports for a future import. Source-backed, derived, and candidate edges are exported separately. See the [graph dataset guide](docs/graph_dataset.md) for the synthetic tests, local export workflow, and publication boundaries.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

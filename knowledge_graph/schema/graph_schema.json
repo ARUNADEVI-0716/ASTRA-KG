@@ -1,0 +1,480 @@
+{
+  "schema_version": "1.0.0",
+  "canonical_labels": {
+    "mission": "Mission",
+    "programme": "Programme",
+    "spacecraft": "Spacecraft",
+    "orbiter": "Orbiter",
+    "lander": "Lander",
+    "rover": "Rover",
+    "launch_event": "LaunchEvent",
+    "launch_vehicle": "LaunchVehicle",
+    "agency": "Agency",
+    "instrument": "Instrument",
+    "subsystem": "Subsystem"
+  },
+  "node_labels": [
+    "Mission",
+    "Programme",
+    "Spacecraft",
+    "Orbiter",
+    "Lander",
+    "Rover",
+    "LaunchEvent",
+    "LaunchVehicle",
+    "Agency",
+    "Instrument",
+    "Subsystem",
+    "FailureEvent",
+    "FailureCause",
+    "EngineeringLesson",
+    "Recommendation",
+    "VerificationActivity",
+    "SourceDocument",
+    "EvidenceSpan",
+    "EngineeringClaim",
+    "SourceObservation",
+    "ConflictFinding"
+  ],
+  "node_properties": {
+    "node_id": "id",
+    "node_label": "label",
+    "name": "string",
+    "canonical_entity_id": "string",
+    "description": "string",
+    "verification_status": "string",
+    "source_ids": "json_array",
+    "provenance_reference": "json_array",
+    "properties": "json_object",
+    "schema_version": "string"
+  },
+  "edge_properties": {
+    "edge_id": "string",
+    "source_node_id": "start_id",
+    "target_node_id": "end_id",
+    "relationship_type": "type",
+    "verification_status": "string",
+    "partition": "string",
+    "evidence_ids": "json_array",
+    "source_record_ids": "json_array",
+    "derivation_method": "json_array",
+    "decision_rationale": "json_array",
+    "provenance_reference": "json_array",
+    "schema_version": "string"
+  },
+  "required_node_fields": [
+    "node_id",
+    "node_label",
+    "name",
+    "verification_status",
+    "schema_version"
+  ],
+  "required_edge_fields": [
+    "edge_id",
+    "source_node_id",
+    "target_node_id",
+    "relationship_type",
+    "verification_status",
+    "partition",
+    "derivation_method",
+    "decision_rationale",
+    "schema_version"
+  ],
+  "relationships": {
+    "PART_OF": {
+      "source": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "target": [
+        "Programme",
+        "Mission"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": true
+    },
+    "FOLLOWS_ON_FROM": {
+      "source": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "target": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": true
+    },
+    "PARTICIPATED_IN": {
+      "source": [
+        "Agency"
+      ],
+      "target": [
+        "Mission",
+        "Programme",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover",
+        "LaunchEvent",
+        "LaunchVehicle",
+        "Instrument",
+        "Subsystem"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "LAUNCHED_BY": {
+      "source": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover",
+        "LaunchEvent"
+      ],
+      "target": [
+        "LaunchVehicle"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "ASSOCIATED_WITH_LAUNCH": {
+      "source": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "target": [
+        "LaunchEvent"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "HAS_SPACECRAFT_OBSERVATION": {
+      "source": [
+        "Mission",
+        "Programme",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "target": [
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "CARRIES": {
+      "source": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover",
+        "LaunchEvent"
+      ],
+      "target": [
+        "Instrument",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "EXPERIENCED_FAILURE": {
+      "source": [
+        "Mission",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover"
+      ],
+      "target": [
+        "FailureEvent"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "AFFECTS_SUBSYSTEM": {
+      "source": [
+        "FailureEvent",
+        "Mission"
+      ],
+      "target": [
+        "Subsystem"
+      ],
+      "partitions": [
+        "factual",
+        "candidate",
+        "derived"
+      ],
+      "acyclic": false
+    },
+    "CAUSED_BY": {
+      "source": [
+        "FailureEvent"
+      ],
+      "target": [
+        "FailureCause"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "DOCUMENTS": {
+      "source": [
+        "SourceDocument"
+      ],
+      "target": [
+        "FailureEvent",
+        "EvidenceSpan"
+      ],
+      "partitions": [
+        "factual"
+      ],
+      "acyclic": false
+    },
+    "MENTIONS_ENTITY": {
+      "source": [
+        "SourceDocument",
+        "EngineeringClaim"
+      ],
+      "target": [
+        "Mission",
+        "Programme",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover",
+        "LaunchEvent",
+        "LaunchVehicle",
+        "Agency",
+        "Instrument",
+        "Subsystem"
+      ],
+      "partitions": [
+        "factual",
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "DERIVED_FROM": {
+      "source": [
+        "EngineeringLesson",
+        "VerificationActivity",
+        "Recommendation"
+      ],
+      "target": [
+        "SourceDocument"
+      ],
+      "partitions": [
+        "derived"
+      ],
+      "acyclic": false
+    },
+    "SUPPORTED_BY": {
+      "source": [
+        "EngineeringClaim"
+      ],
+      "target": [
+        "EvidenceSpan"
+      ],
+      "partitions": [
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "HAS_OBSERVATION": {
+      "source": [
+        "Mission",
+        "Programme",
+        "Spacecraft",
+        "Orbiter",
+        "Lander",
+        "Rover",
+        "LaunchEvent",
+        "LaunchVehicle",
+        "Agency",
+        "Instrument",
+        "Subsystem"
+      ],
+      "target": [
+        "SourceObservation"
+      ],
+      "partitions": [
+        "factual"
+      ],
+      "acyclic": false
+    },
+    "HAS_CONFLICT": {
+      "source": [
+        "SourceObservation"
+      ],
+      "target": [
+        "ConflictFinding"
+      ],
+      "partitions": [
+        "candidate"
+      ],
+      "acyclic": false
+    },
+    "HAS_LESSON": {
+      "source": [
+        "FailureEvent",
+        "Subsystem"
+      ],
+      "target": [
+        "EngineeringLesson"
+      ],
+      "partitions": [
+        "derived"
+      ],
+      "acyclic": false
+    },
+    "RECOMMENDS": {
+      "source": [
+        "EngineeringLesson"
+      ],
+      "target": [
+        "Recommendation"
+      ],
+      "partitions": [
+        "derived"
+      ],
+      "acyclic": false
+    },
+    "REQUIRES_VERIFICATION": {
+      "source": [
+        "EngineeringLesson"
+      ],
+      "target": [
+        "VerificationActivity"
+      ],
+      "partitions": [
+        "derived"
+      ],
+      "acyclic": false
+    }
+  },
+  "edge_statuses": {
+    "factual": [
+      "source_supported",
+      "source supported",
+      "confirmed",
+      "source_attributed"
+    ],
+    "derived": [
+      "derived",
+      "derived; review required"
+    ],
+    "candidate": [
+      "ambiguous",
+      "unverified",
+      "conflicting",
+      "pending_review",
+      "candidate_unverified",
+      "verified",
+      "rejected",
+      "needs_more_evidence"
+    ]
+  },
+  "identity_constraints": {
+    "node_id": "globally unique",
+    "canonical_entity_id": "unique when present; identical to node_id",
+    "edge_id": "globally unique; deterministic from source, type, target, partition and verification status",
+    "relationship_identity": [
+      "source_node_id",
+      "relationship_type",
+      "target_node_id",
+      "partition",
+      "verification_status"
+    ],
+    "self_loops": "prohibited",
+    "cycles": "prohibited for relationships marked acyclic"
+  },
+  "label_properties": {
+    "SourceObservation": {
+      "required": {
+        "observation": "json_object"
+      }
+    },
+    "ConflictFinding": {
+      "required": {
+        "conflict": "json_object"
+      }
+    },
+    "EngineeringClaim": {
+      "required": {
+        "evidence_span_id": "string"
+      },
+      "optional": {
+        "candidate_types": "json_array",
+        "candidate_type": "string",
+        "extraction_status": "string",
+        "reviewer_decision": "string",
+        "review_timestamp": "string",
+        "source_checked": "string"
+      }
+    },
+    "SourceDocument": {
+      "required": {
+        "document_type": "string"
+      },
+      "optional": {
+        "publisher": "string",
+        "retrieved_at": "string",
+        "publication_dates": "string",
+        "lesson_date": "string"
+      }
+    },
+    "FailureEvent": {
+      "optional": {
+        "assertion_status": "string"
+      }
+    }
+  }
+}
