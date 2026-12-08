@@ -83,3 +83,11 @@ Thumbs.db
 /.neo4j-data/
 *.dump
 *.backup
+
+# Local frontend dependencies, build output, and screenshots
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.vite/
+/frontend/artifacts/
+/frontend/.env
+/frontend/.env.*

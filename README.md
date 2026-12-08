@@ -56,6 +56,8 @@ Milestone 6 adds a read-only GraphRAG assistant and JSON CLI with cited answers,
 
 Milestone 7 exposes the graph, evidence, engineering intelligence and GraphRAG services through a versioned, read-only FastAPI backend. See the [backend setup guide](docs/backend_setup.md) for local startup, OpenAPI and request examples.
 
+Milestone 8 adds a React and TypeScript workspace for mission exploration, graph visualization, engineering intelligence, cited chat, and evidence review. It consumes the existing versioned API. See the [frontend setup guide](docs/frontend_setup.md) for local startup and API coverage.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
