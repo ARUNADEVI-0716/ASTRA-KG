@@ -1,0 +1,8 @@
+{
+  "format_version": 1,
+  "cases": [
+    {"id":"fixture-match","category":"search","operation":"search","args":["Fictional orbiter"],"expect":[{"path":"status","op":"eq","value":"ok"},{"path":"data.matches.*.name","op":"all_eq","value":"Fictional orbiter"}],"timed":true},
+    {"id":"fixture-empty","category":"search","operation":"search","args":["Missing fixture"],"expect":[{"path":"status","op":"eq","value":"not_found"},{"path":"data.matches","op":"length","value":0}]},
+    {"id":"fixture-ambiguous","category":"ambiguity","operation":"search","args":["Fictional twin"],"expect":[{"path":"status","op":"eq","value":"ambiguous"},{"path":"data.matches","op":"length","value":2}]}
+  ]
+}

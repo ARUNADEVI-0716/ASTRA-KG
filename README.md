@@ -46,6 +46,8 @@ Milestone 4.3 adds a read-only graph query service and CLI for search, profiles,
 
 Milestone 4.4 adds read-only evidence, provenance, and unresolved-conflict inspection by graph ID. The query CLI can also annotate bounded trusted paths with evidence coverage. See the [evidence retrieval guide](docs/evidence_retrieval.md) for citation fields, audit semantics, and reproduction commands.
 
+Milestone 4.5 adds read-only graph quality, trust, evidence, query performance, and reproducibility checks. The [evaluation guide](docs/graph_evaluation.md) explains the fictional offline fixture and how to run the evaluator against a local import with your own benchmark cases.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
