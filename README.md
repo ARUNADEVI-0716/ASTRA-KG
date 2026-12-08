@@ -40,6 +40,8 @@ Milestone 3.6 adds a versioned unified graph schema and validated CSV exports fo
 
 Milestone 4.1 adds local Neo4j setup, environment-based connectivity, a read-only health check, and an opt-in synthetic smoke test. The health check and synthetic transaction passed against Neo4j Community 5.26.34 in development. See the [Neo4j setup guide](docs/neo4j_setup.md).
 
+Milestone 4.2 adds Neo4j schema setup, manifest-validated batch import, and post-import identity and property checks. The same-snapshot repeat passed on the development database. See the [graph import guide](docs/neo4j_graph_import.md) for the offline checks, local commands, and bounded Browser examples with fictional mission names.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
