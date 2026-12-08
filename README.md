@@ -48,6 +48,8 @@ Milestone 4.4 adds read-only evidence, provenance, and unresolved-conflict inspe
 
 Milestone 4.5 adds read-only graph quality, trust, evidence, query performance, and reproducibility checks. The [evaluation guide](docs/graph_evaluation.md) explains the fictional offline fixture and how to run the evaluator against a local import with your own benchmark cases.
 
+Milestone 5.1 adds evidence-grounded failure comparisons and conditional recurrence discovery. The fictional fixtures exercise supported patterns. The bounded development evaluation found zero qualifying recurring cross-mission patterns. See the [failure pattern guide](docs/failure_pattern_discovery.md) for the canonical mission requirement and offline tests.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

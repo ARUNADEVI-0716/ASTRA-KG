@@ -1,0 +1,10 @@
+{
+  "scenarios": [
+    {"id":"same-subsystem-different-causes","records":[["mission-a","failure-a","Fixture Guidance","cause-a"],["mission-b","failure-b","Fixture Guidance","cause-b"]],"expected":["shared_subsystem"]},
+    {"id":"same-explicit-cause-different-subsystems","records":[["mission-a","failure-a","Fixture Guidance","cause-common"],["mission-b","failure-b","Fixture Power","cause-common"]],"expected":["shared_documented_cause"]},
+    {"id":"same-mission-repeat","records":[["mission-a","failure-a","Fixture Guidance",null],["mission-a","failure-a","Fixture Guidance",null],["mission-a","failure-b","Fixture Guidance",null]],"expected":[]},
+    {"id":"same-event-two-references","records":[["mission-a","failure-a","Fixture Guidance",null],["mission-b","failure-a","Fixture Guidance",null]],"expected":[]},
+    {"id":"insufficient-cause-and-excerpt","records":[["mission-a","failure-a","Fixture Guidance","cause-a"],["mission-b","failure-b","Fixture Guidance",null]],"expected":["shared_subsystem"]},
+    {"id":"stable-ties","records":[["mission-a","failure-a","Fixture Guidance","cause-common"],["mission-b","failure-b","Fixture Guidance","cause-common"]],"expected":["shared_documented_cause","shared_subsystem"]}
+  ]
+}
