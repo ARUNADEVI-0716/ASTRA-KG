@@ -29,6 +29,8 @@ node_modules/
 /data/evaluation/.dataset.lock
 /data/raw/isro/run-*/
 /data/raw/isro/.dataset.lock
+/data/raw/esa/run-*/
+/data/raw/esa/.dataset.lock
 /data/raw/nasa_ntrs/pdfs/*
 !/data/raw/nasa_ntrs/pdfs/.gitkeep
 

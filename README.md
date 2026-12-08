@@ -26,6 +26,8 @@ Milestone 3.3.4 adds evidence validation, a human decision log, and a [review CL
 
 Milestone 3.4.1 adds a separate 25-record ISRO launch and spacecraft catalog. See the [ISRO source inspection and collection guide](docs/isro_collection.md).
 
+Milestone 3.4.2 adds a separate ESA mission catalog. Run `python -m pipeline.collectors.esa_collector` from the repository root. See the [ESA collection guide](docs/esa_collection.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
