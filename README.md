@@ -54,6 +54,8 @@ Milestones 5.2–5.7 add a unified read-only service and JSON CLI for mission ad
 
 Milestone 6 adds a read-only GraphRAG assistant and JSON CLI with cited answers, follow-ups, clarification and abstention. See the [GraphRAG guide](docs/graph_rag.md) for local usage, optional Gemini configuration and evaluation limits.
 
+Milestone 7 exposes the graph, evidence, engineering intelligence and GraphRAG services through a versioned, read-only FastAPI backend. See the [backend setup guide](docs/backend_setup.md) for local startup, OpenAPI and request examples.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

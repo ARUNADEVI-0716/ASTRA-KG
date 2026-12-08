@@ -2,3 +2,9 @@
 # Validation and Wikidata collection use only the standard library.
 pypdf>=6.21.4,<7
 neo4j==6.4.0
+
+# Versioned backend and offline API tests
+fastapi>=0.111,<1
+pydantic>=2.7,<3
+uvicorn>=0.30,<1
+httpx>=0.27,<1

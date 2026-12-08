@@ -338,6 +338,23 @@ class QueryService:
     def conflicts(self, identifier, *, kind="node", limit=20):
         return self._inspect_evidence(identifier, kind, limit, "conflicts")
 
+    def dashboard(self):
+        """Read aggregate counts without exposing candidate text or mixing partitions."""
+        def read(tx):
+            labels, claims, conflicts = defaultdict(int), {}, {}
+            for row in tx.run(cypher.DASHBOARD_NODES):
+                labels[row["label"]] += row["count"]
+                if row["claim_status"] is not None:
+                    claims[row["claim_status"]] = row["count"]
+                if row["conflict_status"] is not None:
+                    conflicts[row["conflict_status"]] = row["count"]
+            partitions = {row["partition"]: row["count"] for row in tx.run(cypher.DASHBOARD_EDGES)}
+            return "ok", {"node_count": sum(labels.values()), "relationship_count": sum(partitions.values()),
+                          "node_labels": dict(labels), "relationship_partitions": partitions,
+                          "engineering_claim_statuses": claims, "conflict_statuses": conflicts}, False
+
+        return self._run(read, policy="aggregate_counts_by_partition")
+
     def coverage(self, path, *, limit=12):
         _bounded(limit, "Evidence limit", 1, 30)
 

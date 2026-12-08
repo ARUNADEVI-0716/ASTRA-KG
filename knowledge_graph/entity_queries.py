@@ -87,3 +87,16 @@ MATCH (n:AstraKG)
 WHERE {trusted_node('n')} AND (n.canonical_entity_id IS NOT NULL OR n:Subsystem)
 RETURN properties(n) AS node ORDER BY n.node_id LIMIT $cap
 """
+
+DASHBOARD_NODES = """
+MATCH (n:AstraKG)
+RETURN n.node_label AS label,
+       CASE WHEN n:EngineeringClaim THEN n.verification_status ELSE null END AS claim_status,
+       CASE WHEN n:ConflictFinding THEN n.verification_status ELSE null END AS conflict_status,
+       count(*) AS count
+ORDER BY label, claim_status, conflict_status
+"""
+DASHBOARD_EDGES = """
+MATCH (:AstraKG)-[r]->(:AstraKG)
+RETURN r.partition AS partition, count(*) AS count ORDER BY partition
+"""
