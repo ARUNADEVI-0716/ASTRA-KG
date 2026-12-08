@@ -91,3 +91,36 @@ class FailurePatternTests(TestCase):
         self.assertEqual(len(records[0].lessons), 1)
         self.assertEqual(records[0].lessons[0]["classification"], "derived_lesson")
         self.assertEqual(service.discover().status, "insufficient_evidence")
+
+    def test_component_and_mission_representations_count_once(self):
+        component = replace(fixture_case("lander-a", "event-a", "guidance", None, label="Lander"),
+                            associated_mission_ids=("mission-a",))
+        duplicate = fixture_case("mission-a", "event-a", "guidance", None)
+        other = fixture_case("mission-b", "event-b", "guidance", None)
+        self.assertEqual(rank_patterns([component, duplicate]), [])
+        pattern, = rank_patterns([component, duplicate, other])
+        self.assertEqual(pattern["distinct_mission_support_count"], 2)
+        self.assertEqual({case.failure.node_id for case in pattern["cases"]}, {"event-a", "event-b"})
+        self.assertIn(component, pattern["cases"])
+        self.assertEqual(rank_patterns([replace(component, associated_mission_ids=("mission-c",)),
+                                        duplicate, other]), [])
+
+    def test_profile_only_accepts_confirmed_outgoing_mission_associations(self):
+        component = fixture_case("lander-a", "event-a", "guidance", None, label="Lander")
+        queries = MagicMock()
+        queries.failures.return_value = QueryResponse("ok", {"documented": [
+            {"mission": component.mission, "failure": component.failure,
+             "relationship": component.relationship, "related": []}]}, QueryMetadata(0))
+        mission = node("mission-a", "Mission")
+        part_of = GraphEdge("part-of", "lander-a", "mission-a", "PART_OF", "factual",
+                            "confirmed", ("fictional:source",), ())
+        queries.conflicts.return_value = QueryResponse("ok", {}, QueryMetadata(0))
+        queries.evidence.return_value = QueryResponse("ok", {}, QueryMetadata(0))
+        for link, expected in ((part_of, "mission-a"), (replace(part_of, partition="candidate"), None),
+                               (replace(part_of, source_node_id="other"), None),
+                               (replace(part_of, source_record_ids=()), None)):
+            with self.subTest(link=link):
+                queries.profile.return_value = QueryResponse("ok", {"related": [
+                    {"entity": mission, "relationship": link}]}, QueryMetadata(0))
+                _, (case,) = FailurePatternService(queries).cases()
+                self.assertEqual(case.canonical_mission_id, expected)

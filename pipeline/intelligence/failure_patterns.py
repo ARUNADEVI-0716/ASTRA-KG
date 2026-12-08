@@ -31,10 +31,17 @@ class FailureCase:
     support_edges: tuple = ()
     missing_references: tuple = ()
     truncated: bool = False
+    associated_mission_ids: tuple = ()
 
     @property
     def canonical_mission_id(self):
-        return self.mission.canonical_entity_id if self.mission.entity_type == "Mission" else None
+        ids = self.mission_instance_ids
+        return next(iter(ids)) if len(ids) == 1 else None
+
+    @property
+    def mission_instance_ids(self):
+        direct = (self.mission.canonical_entity_id,) if self.mission.entity_type == "Mission" else ()
+        return set(self.associated_mission_ids) | {key for key in direct if key}
 
     @property
     def missing_fields(self):
@@ -72,14 +79,29 @@ def shared_nodes(cases, field):
     return [indexes[0][key] for key in sorted(ids)]
 
 
+def independent_cases(cases):
+    by_event = defaultdict(list)
+    for case in documented_cases(cases):
+        by_event[case.failure.node_id].append(case)
+    selected = []
+    for group in by_event.values():
+        identities = set().union(*(case.mission_instance_ids for case in group))
+        if len(identities) == 1:
+            eligible = [case for case in group if case.canonical_mission_id]
+            selected.append(min(eligible, key=lambda case: (case.mission.entity_type == "Mission",
+                                                            case.mission.node_id)))
+    return selected
+
+
 def explain_cases(cases):
-    missions = sorted({case.canonical_mission_id for case in cases if case.canonical_mission_id})
+    eligible = independent_cases(cases)
+    missions = {case.canonical_mission_id for case in eligible}
     failures = {case.failure.node_id for case in cases}
     subsystems, causes = shared_nodes(cases, "subsystems"), shared_nodes(cases, "causes")
     return {"distinct_canonical_missions": len(missions), "distinct_failure_events": len(failures),
             "shared_subsystems": subsystems, "shared_documented_causes": causes,
             "eligible_cross_mission_support": len(missions) >= 2 and len(failures) >= 2
-                                               and all(case.canonical_mission_id for case in cases)
+                                               and len(eligible) == len(failures)
                                                and bool(subsystems or causes),
             "differences": [{"entity_id": case.mission.node_id, "entity_type": case.mission.entity_type,
                              "failure_id": case.failure.node_id, "documented_causes": case.causes,
@@ -88,15 +110,9 @@ def explain_cases(cases):
 
 
 def rank_patterns(cases):
-    cases = documented_cases(cases)
-    owners = defaultdict(set)
-    for case in cases:
-        owners[case.failure.node_id].add(case.mission.node_id)
     buckets = defaultdict(list)
     identities = {}
-    for case in cases:
-        if not case.canonical_mission_id or len(owners[case.failure.node_id]) != 1:
-            continue
+    for case in independent_cases(cases):
         for field, kind in (("subsystems", "shared_subsystem"), ("causes", "shared_documented_cause")):
             label = "Subsystem" if field == "subsystems" else "FailureCause"
             for node in {node.node_id: node for node in getattr(case, field)
@@ -172,6 +188,15 @@ class FailurePatternService:
                 profile_cache[mission.node_id] = self.queries.profile(mission.node_id)
             profile = profile_cache[mission.node_id]
             outcome = profile.data.get("observed_values", {}).get("mission_outcome")
+            associated = set()
+            if profile.status == "ok" and not profile.metadata.truncated:
+                for association in profile.data.get("related", []):
+                    target, link = association["entity"], association["relationship"]
+                    if (target.entity_type == "Mission" and target.canonical_entity_id
+                            and link.relationship_type == "PART_OF" and link.partition == TRUSTED_PARTITION
+                            and link.verification_status == "confirmed" and link.source_record_ids
+                            and link.source_node_id == mission.node_id and link.target_node_id == target.node_id):
+                        associated.add(target.canonical_entity_id)
             links = [edge, *sorted(support_edges, key=lambda link: link.edge_id)]
             keys = [("node", failure.node_id), *(("relationship", link.edge_id) for link in links)]
             coverage, citations, missing_references, conflicts = [], [], [], {}
@@ -196,7 +221,7 @@ class FailurePatternService:
                                      tuple(lessons[failure.node_id][key] for key in sorted(lessons[failure.node_id])),
                                      tuple(outcome) if outcome else None, tuple(citations),
                                      max(coverage, key=EVIDENCE_LEVELS.__getitem__), tuple(conflicts.values()),
-                                     tuple(support_edges), tuple(missing_references), clipped))
+                                     tuple(support_edges), tuple(missing_references), clipped, tuple(sorted(associated))))
         return QueryResponse(result.status, result.data, QueryMetadata(
             round((perf_counter() - started) * 1000, 3), result.metadata.policy,
             result.metadata.truncated)), documented_cases(cases)

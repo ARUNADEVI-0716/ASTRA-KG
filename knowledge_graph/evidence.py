@@ -145,6 +145,7 @@ class EvidenceReader:
         refs = _refs(target)
         direct = set(target.get("evidence_ids", ())) | {ref["observation_id"] for ref in refs
                                                      if ref.get("observation_id")}
+        direct.update(ref["evidence_span_id"] for ref in refs if ref.get("evidence_span_id"))
         source_ids = set(target.get("source_ids", ())) | set(target.get("source_record_ids", ()))
         if target.get("node_label") == "EngineeringClaim":
             span_id = _properties(target).get("evidence_span_id")

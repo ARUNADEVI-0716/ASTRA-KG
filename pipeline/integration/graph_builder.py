@@ -307,4 +307,9 @@ def build(processed, review, schema=None):
     add_nasa(graph, fetch, processed, review)
     disputed = add_conflicts(graph, fetch("entity_conflicts.csv", review))
     add_integration_edges(graph, fetch("entity_relationship_candidates.csv"), disputed)
+    plan = review / "failure_enrichment_plan.json"
+    if plan.is_file():
+        from ..intelligence.failure_enrichment import apply_review
+
+        apply_review(graph, json.loads(plan.read_text(encoding="utf-8")))
     return graph
