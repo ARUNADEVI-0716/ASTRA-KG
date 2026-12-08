@@ -50,6 +50,8 @@ Milestone 4.5 adds read-only graph quality, trust, evidence, query performance, 
 
 Milestones 5.1 and 5.1.1 add evidence-grounded failure comparisons, scoped review and reversible graph enrichment. Recurrence counts distinct documented events across distinct canonical mission instances, including confirmed component associations. The offline tests use fictional cases. See the [failure pattern guide](docs/failure_pattern_discovery.md) for local setup and validation.
 
+Milestones 5.2–5.7 add a unified read-only service and JSON CLI for mission advice, verification checklists, temporal comparisons, technology comparisons, qualitative subsystem impact, and evidence uncertainty. See the [mission intelligence guide](docs/mission_intelligence.md) for commands and output limits. The offline examples use fictional inputs.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

@@ -73,3 +73,10 @@ WHERE f.node_id IN $ids AND d.partition = 'derived'
 RETURN properties(f) AS failure, properties(d) AS edge, properties(l) AS lesson
 ORDER BY f.node_id, d.edge_id LIMIT $cap
 """
+
+VERIFICATION_TASKS = """
+MATCH (l:AstraKG:EngineeringLesson)-[r:REQUIRES_VERIFICATION]->(v:AstraKG:VerificationActivity)
+WHERE l.node_id IN $ids AND r.partition = 'derived'
+RETURN l.node_id AS lesson_id, properties(r) AS edge, properties(v) AS task
+ORDER BY lesson_id, r.edge_id LIMIT $cap
+"""

@@ -236,6 +236,23 @@ class QueryService:
 
         return self._run(read)
 
+    def verification_tasks(self, lesson_ids, *, limit=30):
+        """Read explicitly opted-in derived verification tasks for known lesson IDs."""
+        _bounded(limit, "Limit", 1, 100)
+        if isinstance(lesson_ids, str):
+            raise ValueError("Provide a sequence of lesson IDs.")
+        ids = sorted({_term(key) for key in lesson_ids})
+        _bounded(len(ids), "Lesson count", 1, 50)
+
+        def read(tx):
+            rows = tx.run(cypher.VERIFICATION_TASKS, ids=ids, cap=limit + 1).data()
+            return "ok", {"derived_opt_in": [
+                {"lesson_id": row["lesson_id"], "relationship": GraphEdge.from_props(row["edge"]),
+                 "task": GraphNode.from_props(row["task"])} for row in rows[:limit]
+            ]}, len(rows) > limit
+
+        return self._run(read, policy="derived_verification_opt_in")
+
     def compare(self, entities):
         if isinstance(entities, str):
             raise ValueError("Provide two to five separate mission identifiers.")
