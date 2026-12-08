@@ -52,6 +52,8 @@ Milestones 5.1 and 5.1.1 add evidence-grounded failure comparisons, scoped revie
 
 Milestones 5.2–5.7 add a unified read-only service and JSON CLI for mission advice, verification checklists, temporal comparisons, technology comparisons, qualitative subsystem impact, and evidence uncertainty. See the [mission intelligence guide](docs/mission_intelligence.md) for commands and output limits. The offline examples use fictional inputs.
 
+Milestone 6 adds a read-only GraphRAG assistant and JSON CLI with cited answers, follow-ups, clarification and abstention. See the [GraphRAG guide](docs/graph_rag.md) for local usage, optional Gemini configuration and evaluation limits.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
@@ -87,7 +89,7 @@ python -m unittest discover -s tests -v
 
 The validator writes validation_report.json and exits with code 1 when it finds critical errors. Warnings alone allow exit code 0. Use `--data-dir` and `--report` to validate another dataset or choose a different JSON output. Relative CLI paths resolve from the repository root.
 
-See the [data dictionary](docs/data_dictionary.md) for the CSV schema and the [validation report](docs/data_validation_report.md) for findings. The [configuration template](.env.example) configures local Neo4j and provides a placeholder for future Gemini integration.
+See the [data dictionary](docs/data_dictionary.md) for the CSV schema and the [validation report](docs/data_validation_report.md) for findings. The [configuration template](.env.example) configures local Neo4j and provides optional settings for the Gemini provider.
 
 ## Collect Wikidata mission metadata
 

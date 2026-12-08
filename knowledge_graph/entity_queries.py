@@ -80,3 +80,10 @@ WHERE l.node_id IN $ids AND r.partition = 'derived'
 RETURN l.node_id AS lesson_id, properties(r) AS edge, properties(v) AS task
 ORDER BY lesson_id, r.edge_id LIMIT $cap
 """
+
+
+ENTITY_CATALOG = f"""
+MATCH (n:AstraKG)
+WHERE {trusted_node('n')} AND (n.canonical_entity_id IS NOT NULL OR n:Subsystem)
+RETURN properties(n) AS node ORDER BY n.node_id LIMIT $cap
+"""

@@ -29,7 +29,7 @@ def validate_uri(uri):
     return parsed
 
 
-def read_env(path):
+def read_env(path, *, keys=SETTINGS):
     settings = {}
     if not path.is_file():
         return settings
@@ -40,7 +40,7 @@ def read_env(path):
     for line in lines:
         key, sep, value = line.partition("=")
         key = key.strip()
-        if not sep or key not in SETTINGS:
+        if not sep or key not in keys:
             continue
         if key in settings:
             raise ConfigError(f"Duplicate setting in Neo4j environment file: {key}.")

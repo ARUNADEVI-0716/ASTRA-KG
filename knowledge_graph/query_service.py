@@ -96,6 +96,14 @@ class QueryService:
 
         return self._run(read)
 
+    def entity_catalog(self):
+        """List canonical entities for bounded lexical mention resolution."""
+        def read(tx):
+            rows = tx.run(cypher.ENTITY_CATALOG, cap=401).data()
+            return "ok", {"matches": [GraphNode.from_props(row["node"]) for row in rows[:400]]}, len(rows) > 400
+
+        return self._run(read)
+
     def _resolve(self, tx, term, label=None):
         mode = "id" if term.startswith("astra-") else "insensitive"
         if mode == "insensitive":
