@@ -4,6 +4,7 @@ import csv
 from hashlib import sha256
 from io import BytesIO
 import json
+import shutil
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -197,7 +198,9 @@ class WikidataCollectorTests(unittest.TestCase):
                 self.assertEqual(opener.call_count, 1)
 
     def test_pagination_deduplication_csv_repeatability_and_seed_preservation(self):
-        seed_files = [ROOT / "data" / "processed" / f"{table}.csv"
+        seed_dir = self.directory / "seed"
+        shutil.copytree(ROOT / "tests/fixtures/synthetic_seed", seed_dir)
+        seed_files = [seed_dir / f"{table}.csv"
                       for table in ("missions", "failures", "lessons", "sources", "relationships")]
         seed_hashes = {path.name: sha256(path.read_bytes()).hexdigest() for path in seed_files}
         self.assertEqual(len(seed_hashes), 5)

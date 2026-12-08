@@ -2,7 +2,7 @@
 
 The review CLI reads the frozen 100-lesson CSV and the 23 candidates in the knowledge JSONL. It validates lesson identity, source URL and field, character offsets, exact span text, unique candidate IDs, extraction method, and extraction status. A valid reference confirms that a candidate can be traced to the archived lesson text. Human review determines whether the original LLIS source supports the claim in context.
 
-The [review results](../data/evaluation/nasa_llis_review_results.csv) join candidate details, validation issues, and the latest applicable human decision. The [decision log](../data/evaluation/nasa_llis_review_decisions.csv) preserves each event. The original [extraction queue](../data/evaluation/nasa_llis_knowledge_review.csv) remains available as a snapshot. The [validation report](../data/evaluation/nasa_llis_evidence_validation_report.json) separates automated results from human review counts.
+The review results join candidate details, validation issues, and the latest applicable human decision. The decision log preserves each event. The original extraction queue remains available as a snapshot. The validation report separates automated results from human review counts.
 
 ## PowerShell workflow
 

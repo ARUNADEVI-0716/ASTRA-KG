@@ -28,7 +28,7 @@ python -m pipeline.collectors.isro_collector
 python -m unittest discover -s tests -v
 ```
 
-Outputs are the [separate ISRO CSV](../data/processed/isro_missions.csv), [quality report](../data/evaluation/isro_collection_report.json), and local archives under `data/raw/isro/run-*/`. Blank optional fields and recorded extraction failures are distinct. The pilot captures reported outcomes and does not derive failure causes.
+Outputs are the separate ISRO CSV, quality report, and local archives under `data/raw/isro/run-*/`. Blank optional fields and recorded extraction failures are distinct. The pilot captures reported outcomes and does not derive failure causes.
 
 ## Pilot results
 

@@ -30,7 +30,7 @@ Mission QIDs come from returned item URIs. The export builds the Wikidata item p
 
 ## Live pilot comparison
 
-The [first pilot](../data/evaluation/wikidata_collection_report.json) and [audited pilot](../data/evaluation/wikidata_query_audit_report.json) returned the same 20 Wikidata IDs. The audited run took eight requests with no retries, failures, or duplicate occurrences. Its [extracted CSV](../data/raw/wikidata/run-7fh0qa94/missions.csv) and raw responses are in a separate run directory.
+The first pilot and audited pilot returned the same 20 Wikidata IDs. The audited run took eight requests with no retries, failures, or duplicate occurrences. Its extracted CSV and raw responses are in a separate run directory.
 
 | Field | First pilot | Audited pilot |
 | --- | ---: | ---: |

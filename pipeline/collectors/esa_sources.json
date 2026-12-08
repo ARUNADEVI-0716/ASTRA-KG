@@ -1,0 +1,18 @@
+{
+  "catalogs": {
+    "navigator": "https://www.esa.int/articles/about-us/directorates/science/mission-navigator",
+    "operations": "https://www.esa.int/articles/about-us/directorates/operations/esoc-past-current-and-future-missions",
+    "history": "https://www.esa.int/articles/about-us/directorates/operations/esoc-mission-history"
+  },
+  "missions": {
+    "rosetta": {
+      "name": "Rosetta"
+    },
+    "gaia": {
+      "name": "Gaia"
+    },
+    "mars-express": {
+      "name": "Mars Express"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import csv
 from hashlib import sha256
 from io import BytesIO
 import json
+import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -75,7 +76,10 @@ class NtrsTests(unittest.TestCase):
         self.assertTrue(list(self.raw.glob("run-*/*-response.json")))
 
     def test_pagination_deduplication_and_incremental_history(self):
-        before_files = sorted((ROOT / "data" / "processed").glob("*.csv"))
+        seed_dir = self.csv.parent / "seed"
+        shutil.copytree(ROOT / "tests/fixtures/synthetic_seed", seed_dir)
+        before_files = sorted(seed_dir.glob("*.csv"))
+        self.assertEqual(len(before_files), 5)
         before_files = [path for path in before_files if path.name != "nasa_ntrs_reports.csv"]
         hashes = {path: sha256(path.read_bytes()).digest() for path in before_files}
         opener = Mock(side_effect=[response([citation(1)], 3), response([citation("1")], 3),

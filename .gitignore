@@ -58,3 +58,22 @@ secrets.json
 Thumbs.db
 .idea/
 .vscode/
+
+# Local data and bulky source material
+/data/raw/**
+!/data/raw/**/
+!/data/raw/**/.gitkeep
+/data/processed/*
+!/data/processed/wikidata_missions.csv
+/data/evaluation/*
+!/data/evaluation/.gitkeep
+*.pdf
+*.safetensors
+*.onnx
+*.pt
+*.pth
+*.gguf
+*.ckpt
+*.h5
+*.tflite
+*.npz

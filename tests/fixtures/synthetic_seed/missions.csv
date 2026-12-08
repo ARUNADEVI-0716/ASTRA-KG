@@ -1,0 +1,2 @@
+mission_id,name,agency,destination,type,outcome,source_ids
+M1,Fixture Orbiter,Example Agency,Moon,Orbiter,Failed,S1

@@ -1,6 +1,6 @@
 # Seed dataset validation report
 
-**Result — passed with warnings.** The Milestone 2 run completed with exit code 0, zero critical errors, and one warning across 26 records. See the [machine-readable report](../data/evaluation/validation_report.json).
+**Result — passed with warnings.** The Milestone 2 run completed with exit code 0, zero critical errors, and one warning across 26 records. See the machine-readable report.
 
 | File | Records | Missing values | Duplicate records | Duplicate primary IDs |
 | --- | ---: | ---: | ---: | ---: |

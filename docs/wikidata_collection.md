@@ -52,7 +52,7 @@ Each populated metadata cell contains a JSON array of objects with a `value` and
 
 ## Artifacts and pilot result
 
-The [first pilot report](../data/evaluation/wikidata_collection_report.json) and [audit pilot report](../data/evaluation/wikidata_query_audit_report.json) remain separate historical records. Both live pilots returned the same 20 Wikidata IDs.
+The first pilot report and audit pilot report remain separate historical records. Both live pilots returned the same 20 Wikidata IDs.
 
 | Output | Contents |
 | --- | --- |

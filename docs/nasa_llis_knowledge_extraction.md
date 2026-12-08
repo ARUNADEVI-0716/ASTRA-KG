@@ -19,7 +19,7 @@ python -m pipeline.intelligence.lesson_extractor
 python -m unittest discover -s tests -v
 ```
 
-The [JSONL](../data/processed/nasa_llis_knowledge.jsonl) and [CSV](../data/processed/nasa_llis_knowledge.csv) contain one row per lesson. The [quality report](../data/evaluation/nasa_llis_extraction_report.json) counts records with populated fields, missing fields, withheld matches, and review status. The [review CSV](../data/evaluation/nasa_llis_knowledge_review.csv) provides one row per candidate with the source excerpt, adjacent context, field name, URL, and offsets.
+The JSONL and CSV contain one row per lesson. The quality report counts records with populated fields, missing fields, withheld matches, and review status. The review CSV provides one row per candidate with the source excerpt, adjacent context, field name, URL, and offsets.
 
 Use the [human review CLI](nasa_llis_human_review.md) to inspect the original source, validate evidence, and record decisions in a separate log.
 

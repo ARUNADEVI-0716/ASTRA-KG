@@ -1,6 +1,6 @@
 # ESA mission collection
 
-The pilot collects public mission metadata from three official ESA catalogs and a bounded set of detail and press pages. The default configuration selects 25 mission identities. The collector accepts at most 30.
+The pilot collects public mission metadata from three official ESA catalogs and a bounded set of detail and press pages. The private pilot selected 25 mission identities. The public default configuration selects three catalog entries and contains no press-text rules. The collector accepts at most 30.
 
 | Source | Structure and limits |
 | --- | --- |

@@ -46,7 +46,7 @@ The collector uses a shared archive lock and atomic file replacement. A rerun st
 
 ## Live pilot and relevance review
 
-The initial run saved 20 citations from 22 hits. Two citations used decimal-string IDs despite the numeric OpenAPI schema. A follow-up using the corrected parser recovered both citations, producing 22 unique records across 26 hits and 14 requests. Two additional hits repeated known IDs. Both runs and the initial extraction errors were retained. No PDFs were downloaded. [Consolidated CSV](../data/processed/nasa_ntrs_reports.csv) · [Quality report](../data/evaluation/nasa_ntrs_collection_report.json)
+The initial run saved 20 citations from 22 hits. Two citations used decimal-string IDs despite the numeric OpenAPI schema. A follow-up using the corrected parser recovered both citations, producing 22 unique records across 26 hits and 14 requests. Two additional hits repeated known IDs. Both runs and the initial extraction errors were retained. No PDFs were downloaded. Consolidated CSV · Quality report
 
 Metadata screening used the title, subject categories, and abstract where available. Twenty citations directly addressed one or more target engineering topics. None were clearly off-topic. Two presentations remain unresolved because their records lacked an abstract and their titles and categories were too broad to establish aerospace engineering applicability or substantive scope. They remain in the catalog as review candidates. [Systems engineering presentation](https://ntrs.nasa.gov/citations/20150005457) · [Space Mission Design presentation](https://ntrs.nasa.gov/citations/20205010266)
 
