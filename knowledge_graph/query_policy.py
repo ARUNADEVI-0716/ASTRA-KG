@@ -1,7 +1,15 @@
-"""Trusted graph pattern policy for read-only queries."""
+"""Shared trust policy for read-only graph queries."""
 
-# Use after a MATCH that binds p to a path over AstraKG nodes.
+
+def trusted_node(alias):
+    return f"{alias}:AstraKG AND NOT {alias}:EngineeringClaim"
+
+
+def trusted_edge(alias):
+    return f"{alias}.partition = 'factual'"
+
+
 TRUSTED_PATH_PREDICATE = (
-    "all(r IN relationships(p) WHERE r.partition = 'factual') "
-    "AND all(n IN nodes(p) WHERE n:AstraKG AND NOT n:EngineeringClaim)"
+    f"all(r IN relationships(p) WHERE {trusted_edge('r')}) "
+    f"AND all(n IN nodes(p) WHERE {trusted_node('n')})"
 )

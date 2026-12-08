@@ -42,6 +42,8 @@ Milestone 4.1 adds local Neo4j setup, environment-based connectivity, a read-onl
 
 Milestone 4.2 adds Neo4j schema setup, manifest-validated batch import, and post-import identity and property checks. The same-snapshot repeat passed on the development database. See the [graph import guide](docs/neo4j_graph_import.md) for the offline checks, local commands, and bounded Browser examples with fictional mission names.
 
+Milestone 4.3 adds a read-only graph query service and CLI for search, profiles, bounded neighbourhoods and paths, mission comparison, and failure history. Run `python -m knowledge_graph.query_cli --help` in the project environment. The [query service guide](docs/graph_query_service.md) documents trust rules and fictional example commands.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
