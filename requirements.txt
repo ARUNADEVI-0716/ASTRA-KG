@@ -1,3 +1,4 @@
 # Target runtime: Python 3.11
 # Validation and Wikidata collection use only the standard library.
 pypdf>=6.21.4,<7
+neo4j==6.4.0

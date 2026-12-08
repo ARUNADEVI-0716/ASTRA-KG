@@ -77,3 +77,9 @@ Thumbs.db
 *.h5
 *.tflite
 *.npz
+
+# Local Neo4j installations, stores, and backups
+/.neo4j/
+/.neo4j-data/
+*.dump
+*.backup

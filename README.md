@@ -38,6 +38,8 @@ Milestone 3.5 adds offline cross-source entity resolution. It groups compatible 
 
 Milestone 3.6 adds a versioned unified graph schema and validated CSV exports for a future import. Source-backed, derived, and candidate edges are exported separately. See the [graph dataset guide](docs/graph_dataset.md) for the synthetic tests, local export workflow, and publication boundaries.
 
+Milestone 4.1 adds local Neo4j setup, environment-based connectivity, a read-only health check, and an opt-in synthetic smoke test. The health check and synthetic transaction passed against Neo4j Community 5.26.34 in development. See the [Neo4j setup guide](docs/neo4j_setup.md).
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
@@ -73,7 +75,7 @@ python -m unittest discover -s tests -v
 
 The validator writes validation_report.json and exits with code 1 when it finds critical errors. Warnings alone allow exit code 0. Use `--data-dir` and `--report` to validate another dataset or choose a different JSON output. Relative CLI paths resolve from the repository root.
 
-See the [data dictionary](docs/data_dictionary.md) for the CSV schema and the [validation report](docs/data_validation_report.md) for findings. The [configuration template](.env.example) reserves settings for future Neo4j and Gemini integration.
+See the [data dictionary](docs/data_dictionary.md) for the CSV schema and the [validation report](docs/data_validation_report.md) for findings. The [configuration template](.env.example) configures local Neo4j and provides a placeholder for future Gemini integration.
 
 ## Collect Wikidata mission metadata
 
