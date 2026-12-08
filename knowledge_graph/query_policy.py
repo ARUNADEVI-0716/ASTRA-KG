@@ -1,12 +1,15 @@
 """Shared trust policy for read-only graph queries."""
 
 
+TRUSTED_PARTITION = "factual"
+
+
 def trusted_node(alias):
     return f"{alias}:AstraKG AND NOT {alias}:EngineeringClaim"
 
 
 def trusted_edge(alias):
-    return f"{alias}.partition = 'factual'"
+    return f"{alias}.partition = '{TRUSTED_PARTITION}'"
 
 
 TRUSTED_PATH_PREDICATE = (

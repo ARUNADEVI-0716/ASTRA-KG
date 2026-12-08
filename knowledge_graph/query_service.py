@@ -6,6 +6,7 @@ from time import perf_counter
 
 from . import entity_queries as cypher
 from . import traversal
+from .evidence import EvidenceReader
 from .query_models import GraphEdge, GraphNode, QueryMetadata, QueryResponse
 from pipeline.integration.graph_schema import load_schema
 
@@ -34,12 +35,12 @@ class QueryService:
         self._timeout = _bounded(timeout, "Timeout", 1, 30)
         self._schema = schema if schema is not None else load_schema()
 
-    def _run(self, operation):
+    def _run(self, operation, *, policy=None):
         from neo4j import unit_of_work
 
         started = perf_counter()
         status, data, truncated = self._connection.execute_read(unit_of_work(timeout=self._timeout)(operation))
-        policy = "trusted_factual+derived_opt_in" if "derived_opt_in" in data else "trusted_factual"
+        policy = policy or ("trusted_factual+derived_opt_in" if "derived_opt_in" in data else "trusted_factual")
         return QueryResponse(status, data, QueryMetadata(round((perf_counter() - started) * 1000, 3),
                                                          policy=policy, truncated=truncated))
 
@@ -162,9 +163,12 @@ class QueryService:
 
         return self._run(read)
 
-    def path(self, start, target, *, depth=3, limit=3, direction="both", relationship_types=()):
+    def path(self, start, target, *, depth=3, limit=3, direction="both", relationship_types=(),
+             include_coverage=False):
         start, target = _term(start), _term(target)
         types, _ = self._options(depth, limit, direction, relationship_types, ())
+        if include_coverage:
+            _bounded(limit, "Path limit with coverage", 1, 5)
 
         def read(tx):
             source, error = self._resolve(tx, start)
@@ -174,9 +178,17 @@ class QueryService:
             if error:
                 return error[0], {**error[1], "endpoint": "target"}, error[2]
             data, clipped = traversal.paths(tx, source, dest, depth, limit, direction, types)
-            return ("ok" if data["paths"] else "incomplete" if clipped else "no_path"), data, clipped
+            status = "ok" if data["paths"] else "incomplete" if clipped else "no_path"
+            if include_coverage:
+                reader = EvidenceReader(tx, 12)
+                data["evidence_coverage"] = []
+                for path in data["paths"]:
+                    summary, limited = reader.path_coverage(path)
+                    data["evidence_coverage"].append(summary)
+                    clipped |= limited
+            return status, data, clipped
 
-        return self._run(read)
+        return self._run(read, policy="trusted_factual+provenance_audit" if include_coverage else None)
 
     def _history(self, tx, mission, subsystem, limit, include_derived):
         rows = tx.run(cypher.FAILURES, mission=mission, subsystem=subsystem, cap=limit + 1).data()
@@ -263,3 +275,49 @@ class QueryService:
                           "shared_connected_entity_ids": sorted(set.intersection(*related))}, clipped
 
         return self._run(read)
+
+
+    def _inspect_evidence(self, identifier, kind, limit, view):
+        identifier = _term(identifier)
+        if kind not in {"node", "relationship", "claim"}:
+            raise ValueError("Select a node, relationship, or claim identifier.")
+        _bounded(limit, "Evidence limit", 1, 30)
+
+        def read(tx):
+            reader = EvidenceReader(tx, limit)
+            matches = reader.target(identifier, kind)
+            if len(matches) != 1:
+                return ("not_found" if not matches else "ambiguous"), {
+                    "identifier": identifier,
+                    "matches": [row.get("node_id", row.get("edge_id")) for row in matches],
+                }, False
+            bundle, limited = reader.bundle(matches[0], kind)
+            if view == "evidence":
+                keys = ("target", "coverage", "citations", "missing_references")
+                return "ok", {key: bundle[key] for key in keys}, limited
+            if view == "conflicts":
+                observed_ids = [obs["observation_id"] for obs in bundle["observations"]]
+                findings, clipped = reader.conflicts(identifier, observed_ids)
+                return "ok", {"target": bundle["target"], "unresolved_findings": findings,
+                              "missing_references": bundle["missing_references"]}, limited or clipped
+            return "ok", bundle, limited
+
+        return self._run(read, policy="provenance_audit")
+
+    def evidence(self, identifier, *, kind="node", limit=20):
+        return self._inspect_evidence(identifier, kind, limit, "evidence")
+
+    def provenance(self, identifier, *, kind="node", limit=20):
+        return self._inspect_evidence(identifier, kind, limit, "provenance")
+
+    def conflicts(self, identifier, *, kind="node", limit=20):
+        return self._inspect_evidence(identifier, kind, limit, "conflicts")
+
+    def coverage(self, path, *, limit=12):
+        _bounded(limit, "Evidence limit", 1, 30)
+
+        def read(tx):
+            data, clipped = EvidenceReader(tx, limit).path_coverage(path)
+            return "ok", data, clipped
+
+        return self._run(read, policy="trusted_factual+provenance_audit")

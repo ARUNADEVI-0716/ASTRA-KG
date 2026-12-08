@@ -44,6 +44,8 @@ Milestone 4.2 adds Neo4j schema setup, manifest-validated batch import, and post
 
 Milestone 4.3 adds a read-only graph query service and CLI for search, profiles, bounded neighbourhoods and paths, mission comparison, and failure history. Run `python -m knowledge_graph.query_cli --help` in the project environment. The [query service guide](docs/graph_query_service.md) documents trust rules and fictional example commands.
 
+Milestone 4.4 adds read-only evidence, provenance, and unresolved-conflict inspection by graph ID. The query CLI can also annotate bounded trusted paths with evidence coverage. See the [evidence retrieval guide](docs/evidence_retrieval.md) for citation fields, audit semantics, and reproduction commands.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

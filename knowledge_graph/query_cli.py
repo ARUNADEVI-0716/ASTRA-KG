@@ -28,6 +28,7 @@ def main(argv=None):
         if command == "path":
             child.add_argument("start")
             child.add_argument("target")
+            child.add_argument("--include-coverage", action="store_true")
         else:
             child.add_argument("entity")
             child.add_argument("--node-label", dest="node_labels", action="append", default=[])
@@ -41,6 +42,11 @@ def main(argv=None):
     failures.add_argument("--subsystem")
     failures.add_argument("--limit", type=int, default=20)
     failures.add_argument("--include-derived", action="store_true")
+    for command in ("evidence", "provenance", "conflicts"):
+        child = sub.add_parser(command)
+        child.add_argument("identifier")
+        child.add_argument("--kind", choices=("node", "relationship", "claim"), default="node")
+        child.add_argument("--limit", type=int, default=20)
     arguments = vars(parser.parse_args(argv))
     command, env_file, timeout = (arguments.pop(key) for key in ("command", "env_file", "timeout"))
     try:
