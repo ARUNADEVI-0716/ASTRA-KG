@@ -1,0 +1,12 @@
+{
+  "description": "Hand-labelled fictional pairs. Labels concern identity, independent of matcher output.",
+  "cases": [
+    {"left": "Example Orbiter", "right": "EXAMPLE Orbiter", "label": "same"},
+    {"left": "Example Survey", "right": "Project Lavender", "alias": true, "label": "same"},
+    {"left": "Example Lunar Survey", "right": "Example Lunar Surveyy", "label": "same"},
+    {"left": "Example Orbiter-2", "right": "Example Orbiter-3", "label": "different"},
+    {"left": "Example Orbiter", "right": "Example Orbiter", "right_type": "launch_event", "label": "different"},
+    {"left": "Example Sentinel-1A", "right": "Example Sentinel-1A/1B", "grouped": true, "label": "different"},
+    {"left": "Example Mars Scout", "right": "Example Mars Scouter", "dates": ["2031-04-22"], "label": "ambiguous"}
+  ]
+}

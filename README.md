@@ -34,6 +34,8 @@ Milestone 3.4.1 adds a separate 25-record ISRO launch and spacecraft catalog. Se
 
 Milestone 3.4.2 adds a separate ESA mission catalog. Run `python -m pipeline.collectors.esa_collector` from the repository root. See the [ESA collection guide](docs/esa_collection.md).
 
+Milestone 3.5 adds offline cross-source entity resolution. It groups compatible identities, retains conflicting observations, and links explicit NASA references while preserving engineering review status. The [integration guide](docs/entity_resolution.md) includes a synthetic-data quick start.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.
