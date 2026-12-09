@@ -1,3 +1,4 @@
+import { missionExamples } from './MissionInput'
 import { useState } from 'react'
 import { api, type Chat as Reply } from './api'
 import { Citations, Empty, Heading, Icon, Panel, Tag, evidenceLink, human, route, useTask } from './ui'
@@ -37,6 +38,10 @@ export function ChatPage() {
         {task.loading && <p role="status" className="loading">Retrieving graph evidence…</p>}
       </div>
       {task.error && <div role="alert" className="notice alert">{task.error.message}</div>}
+      {!turns.length && <div className="actions" aria-label="Sample questions">
+        {[`Tell me about ${missionExamples[0]}`, `Compare ${missionExamples[1]} and ${missionExamples[2] ?? missionExamples[0]}`].map((prompt) =>
+          <button key={prompt} type="button" className="button subtle" disabled={task.loading} onClick={() => void send(prompt)}>{prompt}</button>)}
+      </div>}
       <form className="inline-form chat-form" onSubmit={(e) => { e.preventDefault(); void send(question) }}>
         <label className="sr-only" htmlFor="chat-question">Question</label>
         <input id="chat-question" required maxLength={500} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask a question about the mission graph…" />

@@ -1,0 +1,4 @@
+edge_id:string,source_node_id:START_ID(ASTRA),target_node_id:END_ID(ASTRA),relationship_type:TYPE,verification_status:string,partition:string,evidence_ids:string,source_record_ids:string,derivation_method:string,decision_rationale:string,provenance_reference:string,schema_version:string
+edge-217c837f69f365be102e86d2,seed-failure:F001,seed-lesson:L001,HAS_LESSON,derived,derived,[],"[""nasa-mco""]","[""m10_field_review""]","[""Field-level publication allowlist""]",[],1.0.0
+edge-3a33f4c9c3f5b4930885080b,seed-lesson:L001,nasa-mco,DERIVED_FROM,derived,derived,[],"[""nasa-mco""]","[""m10_field_review""]","[""Field-level publication allowlist""]",[],1.0.0
+edge-dfa6d650655e4277339e2988,seed-lesson:L001,verification-f86eaf99c96e022c0c32d5b3,REQUIRES_VERIFICATION,derived,derived,[],"[""nasa-mco""]","[""m10_field_review""]","[""Field-level publication allowlist""]",[],1.0.0

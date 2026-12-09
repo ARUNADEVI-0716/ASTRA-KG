@@ -1,0 +1,3 @@
+# Preserve exact release bytes for import-manifest checksums on all platforms.
+/data/public_graph/*.csv -text
+/data/public_graph/import_manifest.json -text

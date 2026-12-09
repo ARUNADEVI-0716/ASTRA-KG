@@ -60,7 +60,15 @@ Milestone 8 adds a React and TypeScript workspace for mission exploration, graph
 
 Milestone 9 adds opt-in hosted API access controls, rate limits, and a configurable Gemini timeout. See the [deployment readiness guide](docs/deployment_readiness.md) for secrets, hosting trade-offs, and approvals.
 
-A [fictional deployment demo](docs/demo_graph.md) is available for offline generation and verification. The [Render configuration](render.yaml) starts the hosted API without importing data.
+The [M10 portfolio snapshot](docs/public_graph.md) contains 490 nodes, 267 relationships, 131 Mission nodes, nine documented failure events and 160 attributed source observations. The UI includes mission search suggestions, real mission examples and sample questions. The proposed [Render configuration](render.yaml) keeps public access anonymous and read-only and uses deterministic GraphRAG. The existing [fictional deployment](docs/demo_graph.md) remains a separate fallback until cutover is approved.
+
+Validate the checked-in snapshot without a database connection:
+
+```sh
+python -m pipeline.integration.import_public_graph
+```
+
+See the [AuraDB staging, Render cutover and rollback runbook](docs/m10_cutover.md) before making any hosted changes.
 
 ## Planned capabilities
 

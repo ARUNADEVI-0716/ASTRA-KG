@@ -12,20 +12,20 @@ provenance, intelligence and chat endpoints. Keep raw archives, private
 review data, PDFs, backups and the development graph off the hosting
 platform. Preserve the applicable source attribution.
 
-See the [fictional demo graph guide](demo_graph.md) for rights review, offline generation and the opt-in AuraDB importer.
+Follow the [M10 staging, cutover and rollback runbook](m10_cutover.md) for the real-mission release. The [fictional demo graph guide](demo_graph.md) describes the existing fallback deployment.
 
 ## Recommended small-demo architecture
 
 Host the React build and FastAPI on one Render Python Web Service.
 The browser talks to the API on the same HTTPS origin. AuraDB remains a
-separate service and must contain only the approved fictional graph.
+separate service and must contain only the graph approved for that environment.
 Render Free has ephemeral storage and may sleep after inactivity.
 [Render Free tier](https://render.com/docs/free) · [AuraDB limits](https://neo4j.com/docs/aura/quotas-and-limits/)
 
 ## Backend configuration
 
 Use `deploy/backend.env.example` and the server environment. Point
-the public service exclusively at the separately approved fictional
+the public service exclusively at the separately approved staging or production
 AuraDB database with a verified TLS URI. Use a separate runtime account
 with read-only database privileges where the Aura tier supports it.
 Never point a public deployment at the development graph.
@@ -45,7 +45,7 @@ python -m uvicorn backend.app:create_app --factory --host 0.0.0.0 --port "$PORT"
 Render supplies `PORT`. In the service environment, enter
 `ASTRA_API_ALLOWED_HOSTS` (include the actual Render hostname) and
 `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE`
-for the fictional Aura instance. Keep credentials server-side.
+for the corresponding M10 or fictional Aura instance. Keep credentials server-side.
 The Blueprint sets `ASTRA_API_MODE=public-demo`,
 `ASTRA_API_SERVE_FRONTEND=true`, `ASTRA_API_ENABLE_GEMINI=false`, and
 empty `ASTRA_API_CORS_ORIGINS`. Do not set `ASTRA_API_ACCESS_TOKEN` in
@@ -72,9 +72,9 @@ origins and optional Gemini. Keep secrets out of frontend variables.
 ## Frontend configuration
 
 The public Blueprint sets `VITE_API_BASE_URL=/api/v1`,
-`VITE_ASTRA_FICTIONAL_DEMO=true`, and `VITE_ASTRA_PUBLIC_DEMO=true`.
-All six workspaces share the same origin and display the fictional-data
-notice. No viewer-token entry is required. The app serves the built
+`VITE_ASTRA_REAL_GRAPH=true`, `VITE_ASTRA_FICTIONAL_DEMO=false`, and
+`VITE_ASTRA_PUBLIC_DEMO=true`. All six workspaces share the same origin and
+display the corresponding dataset notice. No viewer-token entry is required. The app serves the built
 shell and assets, with HTML fallback for workspace navigation. Missing
 assets and API routes keep their normal error responses.
 

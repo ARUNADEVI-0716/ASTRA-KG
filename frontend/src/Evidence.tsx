@@ -1,3 +1,4 @@
+import { MissionInput } from './MissionInput'
 import { useEffect, useState } from 'react'
 import { api, type Kind } from './api'
 import { Citations, Empty, Heading, Panel, State, Tag, human, safeUrl, useTask } from './ui'
@@ -18,7 +19,7 @@ export function EvidencePage({ initial, initialKind }: { initial: string; initia
     <Panel><form className="inline-form wrap" onSubmit={(event) => {
       event.preventDefault(); void run(() => Promise.all([api.evidence(identifier, kind), api.provenance(identifier, kind), api.conflicts(identifier, kind)]))
     }}>
-      <label>Record identifier<input value={identifier} onChange={(event) => setIdentifier(event.target.value)} maxLength={160} required placeholder="Node, relationship, or claim ID" /></label>
+      <label>Record identifier<MissionInput useIds suggestions={kind === 'node'} value={identifier} onChange={setIdentifier} required placeholder={kind === 'node' ? 'Type a mission name and select its ID' : 'Paste an ID from a graph or citation result'} /></label>
       <label>Record type<select value={kind} onChange={(event) => setKind(event.target.value as Kind)}><option value="node">Node</option><option value="relationship">Relationship</option><option value="claim">Engineering claim</option></select></label>
       <button className="button primary" disabled={loading}>Inspect record</button>
     </form></Panel>

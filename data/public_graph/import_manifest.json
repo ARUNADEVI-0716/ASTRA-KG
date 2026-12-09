@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0.0",
+  "encoding": "UTF-8",
+  "delimiter": ",",
+  "null_encoding": "empty scalar cell",
+  "array_encoding": "JSON strings",
+  "import_order": [
+    "nodes.csv",
+    "factual_edges.csv",
+    "derived_edges.csv",
+    "candidate_edges.csv"
+  ],
+  "default_trusted_files": [
+    "nodes.csv",
+    "factual_edges.csv"
+  ],
+  "files": [
+    {
+      "filename": "nodes.csv",
+      "records": 490,
+      "sha256": "c5c0ec6ed1d5699b1f837fc214a15751e1c033628681439a6e513db9995ea162",
+      "columns": {
+        "node_id": "id",
+        "node_label": "label",
+        "name": "string",
+        "canonical_entity_id": "string",
+        "description": "string",
+        "verification_status": "string",
+        "source_ids": "json_array",
+        "provenance_reference": "json_array",
+        "properties": "json_object",
+        "schema_version": "string"
+      },
+      "labels": {
+        "SourceDocument": 129,
+        "Mission": 131,
+        "Lander": 1,
+        "LaunchEvent": 13,
+        "LaunchVehicle": 41,
+        "FailureEvent": 9,
+        "ConflictFinding": 1,
+        "FailureCause": 1,
+        "SourceObservation": 160,
+        "Spacecraft": 1,
+        "EngineeringLesson": 1,
+        "Subsystem": 1,
+        "VerificationActivity": 1
+      }
+    },
+    {
+      "filename": "factual_edges.csv",
+      "records": 262,
+      "sha256": "6de477da653be3ce65462491eb8ae372a0c719445945b40acf30faee1178ea2d",
+      "columns": {
+        "edge_id": "string",
+        "source_node_id": "start_id",
+        "target_node_id": "end_id",
+        "relationship_type": "type",
+        "verification_status": "string",
+        "partition": "string",
+        "evidence_ids": "json_array",
+        "source_record_ids": "json_array",
+        "derivation_method": "json_array",
+        "decision_rationale": "json_array",
+        "provenance_reference": "json_array",
+        "schema_version": "string"
+      },
+      "relationship_types": {
+        "HAS_OBSERVATION": 160,
+        "LAUNCHED_BY": 75,
+        "EXPERIENCED_FAILURE": 9,
+        "DOCUMENTS": 9,
+        "AFFECTS_SUBSYSTEM": 2,
+        "CAUSED_BY": 1,
+        "ASSOCIATED_WITH_LAUNCH": 4,
+        "PART_OF": 2
+      }
+    },
+    {
+      "filename": "derived_edges.csv",
+      "records": 3,
+      "sha256": "26ba0c267fb10e7c84c94f9b9ee6269d053f1817f3a9504820107c509fd7e494",
+      "columns": {
+        "edge_id": "string",
+        "source_node_id": "start_id",
+        "target_node_id": "end_id",
+        "relationship_type": "type",
+        "verification_status": "string",
+        "partition": "string",
+        "evidence_ids": "json_array",
+        "source_record_ids": "json_array",
+        "derivation_method": "json_array",
+        "decision_rationale": "json_array",
+        "provenance_reference": "json_array",
+        "schema_version": "string"
+      },
+      "relationship_types": {
+        "HAS_LESSON": 1,
+        "DERIVED_FROM": 1,
+        "REQUIRES_VERIFICATION": 1
+      }
+    },
+    {
+      "filename": "candidate_edges.csv",
+      "records": 2,
+      "sha256": "44edcdf33190570341b9cab2bc05c7ef708744cb03bd2ab5de2bb2ff4bc82c1e",
+      "columns": {
+        "edge_id": "string",
+        "source_node_id": "start_id",
+        "target_node_id": "end_id",
+        "relationship_type": "type",
+        "verification_status": "string",
+        "partition": "string",
+        "evidence_ids": "json_array",
+        "source_record_ids": "json_array",
+        "derivation_method": "json_array",
+        "decision_rationale": "json_array",
+        "provenance_reference": "json_array",
+        "schema_version": "string"
+      },
+      "relationship_types": {
+        "HAS_CONFLICT": 2
+      }
+    }
+  ]
+}

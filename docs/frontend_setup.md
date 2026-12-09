@@ -37,7 +37,7 @@ npm run preview
 
 For hosted use, the [single-service Render configuration](deployment_readiness.md)
 builds this app and serves it through FastAPI on the same origin as
-`/api/v1`, with the fictional demo notice enabled.
+`/api/v1`. Use `VITE_ASTRA_REAL_GRAPH=true` and `VITE_ASTRA_FICTIONAL_DEMO=false` for the M10 graph. Use the opposite settings for the fictional rollback. These are build-time flags.
 
 ## Pages and API coverage
 

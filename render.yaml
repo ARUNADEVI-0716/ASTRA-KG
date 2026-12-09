@@ -1,7 +1,7 @@
 # Review and approve settings before importing this Blueprint into Render.
 services:
   - type: web
-    name: astra-kg-demo-api
+    name: astra-kg-real-graph
     runtime: python
     plan: free
     autoDeployTrigger: 'off'
@@ -16,6 +16,8 @@ services:
       - key: VITE_API_BASE_URL
         value: /api/v1
       - key: VITE_ASTRA_FICTIONAL_DEMO
+        value: "false"
+      - key: VITE_ASTRA_REAL_GRAPH
         value: "true"
       - key: VITE_ASTRA_PUBLIC_DEMO
         value: "true"

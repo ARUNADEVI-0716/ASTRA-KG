@@ -72,6 +72,11 @@ function App() {
         {import.meta.env.VITE_ASTRA_FICTIONAL_DEMO === 'true' && <div className="notice" role="note">
           Fictional demo graph. Missions, failures, evidence and recommendations are simulated teaching examples.
         </div>}
+        {import.meta.env.VITE_ASTRA_FICTIONAL_DEMO !== 'true' && import.meta.env.VITE_ASTRA_REAL_GRAPH === 'true' &&
+          <div className="notice" role="note">
+            Real mission metadata and attributed failure summaries. Derived engineering suggestions require review.
+            Some evidence is available by source link only.
+          </div>}
         <div className="actions" style={{ marginBottom: accessRequired || accessForm ? 14 : 0 }}>
           {!publicDemo && (accessRequired || accessForm || accessVersion > 0) && <button className="button subtle"
             onClick={() => showAccessForm(!accessForm)}>Workspace access</button>}

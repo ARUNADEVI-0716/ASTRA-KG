@@ -1,3 +1,4 @@
+import { MissionInput, missionExamples } from './MissionInput'
 import { useEffect, useState } from 'react'
 import { api, type Comparison, type Node, type Profile, type Result, type Search } from './api'
 import { Empty, Heading, Icon, Panel, State, Tag, evidenceLink, human, route, useTask } from './ui'
@@ -18,10 +19,10 @@ export function Missions({ initial }: { initial: string }) {
   return <>
     <Heading title="Mission explorer" subtitle="Find documented missions, inspect their profiles, and compare source observations." />
     <div className="workspace-grid">
-      <Panel title="Find a mission">
+      <Panel title="Find a mission" subtitle="Type part of a mission name, then select a suggestion or submit your search.">
         <form className="inline-form" onSubmit={(event) => { event.preventDefault(); setSubmitted(q); void search.run(() => api.search(q)) }}>
           <label className="sr-only" htmlFor="mission-query">Mission search</label>
-          <input id="mission-query" placeholder="e.g. Fixture Survey" value={q} onChange={(e) => setQuery(e.target.value)} required maxLength={160} />
+          <MissionInput id="mission-query" placeholder={missionExamples[0]} value={q} onChange={setQuery} required />
           <button className="button primary" aria-label="Search missions" disabled={search.loading}><Icon name="search" size={17} /></button>
         </form>
         <State loading={search.loading} error={search.error}>

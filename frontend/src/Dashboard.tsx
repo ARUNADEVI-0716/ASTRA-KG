@@ -1,3 +1,4 @@
+import { missionExamples } from './MissionInput'
 import { useEffect } from 'react'
 import { api } from './api'
 import { Empty, Heading, Icon, Panel, State, Tag, human, route, useTask, type IconName } from './ui'
@@ -15,7 +16,7 @@ export function Dashboard() {
     { title: 'Graph nodes', value: stats?.node_count, icon: 'graph', caption: 'Across all entity types', color: 'sky' },
     { title: 'Relationships', value: stats?.relationship_count, icon: 'layers', caption: 'Across knowledge partitions', color: 'purple' },
     { title: 'Missions', value: stats?.node_labels.Mission, icon: 'missions', caption: 'Canonical Mission nodes', color: 'blue' },
-    { title: 'Evidence spans', value: stats?.node_labels.EvidenceSpan, icon: 'evidence', caption: 'Stored source excerpts', color: 'teal' },
+    { title: 'Evidence spans', value: stats ? (stats.node_labels.EvidenceSpan ?? 0) : undefined, icon: 'evidence', caption: 'Stored source excerpts', color: 'teal' },
   ]
   return <>
     <Heading title="Overview" subtitle="Explore the mission record, from graph relationships to source evidence.">
@@ -29,6 +30,7 @@ export function Dashboard() {
           <a className="button glass" href={route('graph')}><Icon name="graph" size={17} /> Open knowledge graph</a></div>
       </div>
     </section>
+    <Panel title="Explore a mission"><div className="actions">{missionExamples.map((name) => <a key={name} className="button subtle" href={route('missions', { entity: name })}>{name}</a>)}</div></Panel>
     <State loading={loading} error={error}>
       {stats ? <>
         <div className="section-label"><h2>Graph at a glance</h2><span><i className="status-dot" /> Live snapshot</span></div>

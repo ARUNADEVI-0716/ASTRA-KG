@@ -1,3 +1,4 @@
+import { MissionInput, missionExamples } from './MissionInput'
 import cytoscape, { type Core } from 'cytoscape'
 import { useEffect, useRef, useState } from 'react'
 import { api, type Graph, type Kind, type Result } from './api'
@@ -56,8 +57,8 @@ export function GraphPage({ initial, initialTarget }: { initial: string; initial
   return <>
     <Heading title="Knowledge graph" subtitle="Explore factual connections and inspect the sources behind graph records." />
     <Panel><form className="graph-form" onSubmit={(event) => { event.preventDefault(); select(null); void run(() => target ? api.path(entity, target, depth, rules) : api.graph(entity, depth, rules)) }}>
-      <label>Start entity<input required value={entity} onChange={(e) => setEntity(e.target.value)} placeholder="e.g. Fixture Lander" maxLength={160} /></label>
-      <label>Path target (optional)<input value={target} onChange={(e) => setTarget(e.target.value)} placeholder="e.g. Fixture Relay" maxLength={160} /></label>
+      <label>Start entity<MissionInput required value={entity} onChange={setEntity} placeholder={missionExamples[1]} /></label>
+      <label>Path target (optional)<MissionInput value={target} onChange={setTarget} placeholder={missionExamples[2] ?? missionExamples[0]} /></label>
       <label>Depth<select value={depth} onChange={(e) => setDepth(Number(e.target.value))}>{[1, 2, 3].map((value) => <option key={value} value={value}>{value} hop{value === 1 ? '' : 's'}</option>)}</select></label>
       <button className="button primary" disabled={graph.loading}>Load graph</button>
       <details className="graph-filters"><summary>Relationship filters {rules.length ? '(' + rules.length + ')' : ''}</summary><div className="filter-list">{filters.map((rule) => <label key={rule}><input type="checkbox" checked={rules.includes(rule)} onChange={() => setRules(rules.includes(rule) ? rules.filter((value) => value !== rule) : [...rules, rule])} />{human(rule)}</label>)}</div></details>
