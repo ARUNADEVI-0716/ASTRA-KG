@@ -105,7 +105,7 @@ class QueryService:
         return self._run(read)
 
     def _resolve(self, tx, term, label=None):
-        mode = "id" if term.startswith("astra-") else "insensitive"
+        mode = "id" if term.startswith(("astra-", "demo-")) else "insensitive"
         if mode == "insensitive":
             exact, clipped = self._matches(tx, term, mode, label, 20)
             aliases, alias_clipped = self._matches(tx, term, "alias", label, 20)

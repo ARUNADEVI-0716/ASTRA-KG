@@ -35,6 +35,10 @@ npm run build
 npm run preview
 ```
 
+For hosted use, the [single-service Render configuration](deployment_readiness.md)
+builds this app and serves it through FastAPI on the same origin as
+`/api/v1`, with the fictional demo notice enabled.
+
 ## Pages and API coverage
 
 | Page | API routes |

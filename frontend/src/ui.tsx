@@ -26,7 +26,7 @@ export function route(page: string, params: Record<string, string> = {}) {
 }
 export function evidenceLink(identifier: string, kind: Kind = 'node') { return route('evidence', { identifier, kind }) }
 export function currentRoute() {
-  const [page, parameters] = window.location.hash.slice(1).split('?')
+  const [page, parameters] = (window.location.hash.slice(1) || window.location.pathname.replace(/^\/+|\/+$/g, '') + window.location.search).split('?')
   return { page: page || 'dashboard', params: new URLSearchParams(parameters) }
 }
 export function Tag({ value }: { value: string }) {

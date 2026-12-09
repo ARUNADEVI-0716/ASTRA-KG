@@ -42,7 +42,11 @@ def inventory(tx):
 def signature(row):
     labels = row.get("labelsOrTypes") or []
     props = row.get("properties") or []
-    return (row["type"], row["entityType"], *labels, *props)
+    kind = {
+        "NODE_PROPERTY_UNIQUENESS": "UNIQUENESS",
+        "RELATIONSHIP_PROPERTY_UNIQUENESS": "RELATIONSHIP_UNIQUENESS",
+    }.get(row["type"], row["type"])
+    return (kind, row["entityType"], *labels, *props)
 
 
 def initialize(connection, schema):

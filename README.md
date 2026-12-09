@@ -60,6 +60,8 @@ Milestone 8 adds a React and TypeScript workspace for mission exploration, graph
 
 Milestone 9 adds opt-in hosted API access controls, rate limits, and a configurable Gemini timeout. See the [deployment readiness guide](docs/deployment_readiness.md) for secrets, hosting trade-offs, and approvals.
 
+A [fictional deployment demo](docs/demo_graph.md) is available for offline generation and verification. The [Render configuration](render.yaml) starts the hosted API without importing data.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

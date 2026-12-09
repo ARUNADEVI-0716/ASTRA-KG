@@ -34,3 +34,21 @@ class SchemaManagerTests(TestCase):
         with self.assertRaisesRegex(ValueError, "reserved name"):
             initialize(connection, load_schema())
         connection.execute_write.assert_not_called()
+
+    def test_aura_uniqueness_type_names_are_equivalent(self):
+        schema = load_schema()
+        constraints, indexes = [], []
+        names = {"UNIQUENESS": "NODE_PROPERTY_UNIQUENESS",
+                 "RELATIONSHIP_UNIQUENESS": "RELATIONSHIP_PROPERTY_UNIQUENESS"}
+        for name, (kind, entity, label, prop), _ in definitions(schema):
+            row = dict(name=name, type=names.get(kind, kind), entityType=entity,
+                       labelsOrTypes=[label], properties=[prop])
+            if kind != "RANGE":
+                constraints.append(row)
+            indexes.append(dict(row, type="RANGE", state="ONLINE"))
+        inventory = dict(constraints=constraints, indexes=indexes)
+        connection = MagicMock()
+        connection.execute_read.side_effect = [inventory, None, inventory]
+        result = initialize(connection, schema)
+        self.assertEqual(result["created_constraints"], [])
+        self.assertEqual(result["created_indexes"], [])

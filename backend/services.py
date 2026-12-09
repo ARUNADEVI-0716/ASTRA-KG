@@ -20,7 +20,7 @@ from retrieval.graph_rag import GraphRAGAssistant
 
 KEYS = ("ASTRA_API_CORS_ORIGINS", "ASTRA_API_QUERY_TIMEOUT", "ASTRA_API_ENABLE_GEMINI",
         "ASTRA_API_MODE", "ASTRA_API_ACCESS_TOKEN", "ASTRA_API_ALLOWED_HOSTS",
-        "ASTRA_API_REQUESTS_PER_MINUTE", "ASTRA_API_CHAT_PER_MINUTE")
+        "ASTRA_API_REQUESTS_PER_MINUTE", "ASTRA_API_CHAT_PER_MINUTE", "ASTRA_API_SERVE_FRONTEND")
 
 
 @dataclass(frozen=True)
@@ -34,6 +34,7 @@ class Settings:
     hosts: tuple[str, ...] = ()
     request_limit: int = 120
     chat_limit: int = 8
+    serve_frontend: bool = False
 
     def __post_init__(self):
         if self.production and (not self.hosts or not self.token):
@@ -81,8 +82,11 @@ def load_settings(env_file=ENV_FILE, environment=None):
         limits = (int(settings.get(KEYS[6], "120")), int(settings.get(KEYS[7], "8")))
     except ValueError:
         raise ConfigError("API rate limits must be integers.") from None
+    serve_frontend = settings.get(KEYS[8], "false").casefold()
+    if serve_frontend not in {"true", "false"}:
+        raise ConfigError("ASTRA_API_SERVE_FRONTEND must be true or false.")
     return Settings(Path(env_file), origins, timeout, enable == "true", mode == "production",
-                    settings.get(KEYS[4], ""), hosts, *limits)
+                    settings.get(KEYS[4], ""), hosts, *limits, serve_frontend == "true")
 
 
 @dataclass

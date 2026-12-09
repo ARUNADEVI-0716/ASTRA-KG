@@ -16,6 +16,7 @@ from knowledge_graph.connection import DatabaseError
 from retrieval.rag_routing import Context
 
 from . import models as m
+from .frontend import DIST, install_frontend
 from .security import ApiSecurity
 from .services import Services, load_settings, open_services
 
@@ -173,7 +174,7 @@ def ready(svc: Service):
     return svc.ready()
 
 
-def create_app(settings=None, *, service_context=open_services):
+def create_app(settings=None, *, service_context=open_services, frontend_dir=DIST):
     settings = settings if settings is not None else load_settings()
 
     @asynccontextmanager
@@ -191,8 +192,10 @@ def create_app(settings=None, *, service_context=open_services):
                   redoc_url=None if settings.production else "/redoc",
                   description="Read-only mission intelligence, provenance and evidence-grounded assistance.")
     app.include_router(router)
+    if settings.serve_frontend:
+        install_frontend(app, frontend_dir)
     app.add_middleware(ApiSecurity, token=settings.token, requests_per_minute=settings.request_limit,
-                       chat_per_minute=settings.chat_limit)
+                       chat_per_minute=settings.chat_limit, serve_frontend=settings.serve_frontend)
     if settings.cors_origins:
         app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
                            allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])

@@ -91,3 +91,6 @@ Thumbs.db
 /frontend/artifacts/
 /frontend/.env
 /frontend/.env.*
+
+# Generated fictional demo graph
+/data/demo_graph/

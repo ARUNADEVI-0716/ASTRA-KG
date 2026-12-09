@@ -1,0 +1,47 @@
+# Review and approve settings before importing this Blueprint into Render.
+services:
+  - type: web
+    name: astra-kg-demo-api
+    runtime: python
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: python -m pip install -r requirements.txt && cd frontend && npm ci --include=dev && npm run build
+    startCommand: python -m uvicorn backend.app:create_app --factory --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 12 --no-access-log
+    healthCheckPath: /api/v1/health/live
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.14"
+      - key: NODE_VERSION
+        value: "24.22.1"
+      - key: VITE_API_BASE_URL
+        value: /api/v1
+      - key: VITE_ASTRA_FICTIONAL_DEMO
+        value: "true"
+      - key: ASTRA_API_SERVE_FRONTEND
+        value: "true"
+      - key: ASTRA_API_MODE
+        value: production
+      - key: ASTRA_API_ENABLE_GEMINI
+        value: "false"
+      - key: ASTRA_API_QUERY_TIMEOUT
+        value: "5"
+      - key: ASTRA_API_REQUESTS_PER_MINUTE
+        value: "120"
+      - key: ASTRA_API_CHAT_PER_MINUTE
+        value: "8"
+      - key: GEMINI_TIMEOUT_SECONDS
+        value: "25"
+      - key: ASTRA_API_ACCESS_TOKEN
+        sync: false
+      - key: ASTRA_API_ALLOWED_HOSTS
+        sync: false
+      - key: ASTRA_API_CORS_ORIGINS
+        value: ""
+      - key: NEO4J_URI
+        sync: false
+      - key: NEO4J_USERNAME
+        sync: false
+      - key: NEO4J_PASSWORD
+        sync: false
+      - key: NEO4J_DATABASE
+        sync: false

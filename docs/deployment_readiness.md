@@ -12,24 +12,15 @@ provenance, intelligence and chat endpoints. Keep raw archives, private
 review data, PDFs, backups and the development graph off the hosting
 platform. Preserve the applicable source attribution.
 
+See the [fictional demo graph guide](demo_graph.md) for rights review, offline generation and the opt-in AuraDB importer.
+
 ## Recommended small-demo architecture
 
-| Component | Option | Limits and cost |
-| --- | --- | --- |
-| React | Cloudflare Pages, build in `frontend` | Free tier. 500 builds/month, one simultaneous build per account. [Pages limits](https://developers.cloudflare.com/pages/platform/limits/) |
-| FastAPI | Render web service | Free tier has 512 MB RAM and 0.1 CPU. It sleeps after 15 minutes without traffic and its filesystem is ephemeral. Starter starts at USD 7/month for 512 MB and 0.5 CPU. [Free tier](https://render.com/docs/free) · [Compute plans](https://render.com/docs/compute-plans) · [Starter price](https://render.com/hosting/docker) |
-| Neo4j | AuraDB Free for the separate cleared graph | Persistent managed storage up to 1 GB, 200,000 nodes and 400,000 relationships, no uptime SLA, on-demand backup with one retained backup. Inactivity pauses can disrupt demos. Retain a separate approved export. [Quotas and backups](https://neo4j.com/docs/aura/quotas-and-limits/) · [Inactivity pauses](https://neo4j.com/free-graph-database/) |
-| Gemini | Optional Gemini 3.5 Flash-Lite, configurable | Free tier is subject to availability and quota. Paid standard pricing is USD 0.30 per million input tokens and USD 2.50 per million output tokens, including thinking tokens. Review processing terms and keep Gemini off for uncleared inputs. [Model and pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite) |
-
-The freemium combination can cost USD 0/month within quotas with Gemini
-disabled. An always-on Render API starts at USD 7/month while Pages and
-Aura remain on free tiers. That removes the API sleep only. Usage charges,
-tax, a custom domain, paid database uptime and backups are separate.
-A single existing private machine avoids third-party dataset transfer and
-remains the recommended option for the complete development data. If
-hosting on a VM instead, budget for storage, backups, OS and database
-patching, and JVM overhead. Do not put a Neo4j database on ephemeral
-application storage.
+Host the React build and FastAPI on one Render Python Web Service.
+The browser talks to the API on the same HTTPS origin. AuraDB remains a
+separate service and must contain only the approved fictional graph.
+Render Free has ephemeral storage and may sleep after inactivity.
+[Render Free tier](https://render.com/docs/free) · [AuraDB limits](https://neo4j.com/docs/aura/quotas-and-limits/)
 
 ## Backend configuration
 
@@ -42,12 +33,26 @@ Where the database plan cannot restrict a runtime credential to read
 access, keep all admin-only data in a different graph and review the
 credential risk before enabling shared access.
 
-Build with `python -m pip install -r requirements.txt` on Python 3.11.
-For Render or another POSIX managed host with a TLS proxy, use one worker:
+The repository-root [Render Blueprint](../render.yaml) configures one Free
+Python Web Service with Python 3.11.14 and Node 24.22.1 selected. The
+Python native environment includes npm. Auto-deploy is off. Use the
+repository root for these commands. [Render runtimes](https://render.com/docs/native-runtimes)
 
 ```sh
-python -m uvicorn backend.app:create_app --factory --host 0.0.0.0 --port "${PORT:-8000}" --workers 1 --limit-concurrency 12 --no-access-log
+# Build command
+python -m pip install -r requirements.txt && cd frontend && npm ci --include=dev && npm run build
+# Start command
+python -m uvicorn backend.app:create_app --factory --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 12 --no-access-log
 ```
+
+Render supplies `PORT`. Enter `ASTRA_API_ACCESS_TOKEN`,
+`ASTRA_API_ALLOWED_HOSTS` (include the actual Render hostname), and
+`NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE`
+in the service environment. Keep the existing Aura demo database
+configuration. The Blueprint enables production and frontend serving,
+sets the hosted limits, leaves CORS empty for same-origin use, and keeps
+Gemini disabled. Existing opt-in Gemini settings remain server-side,
+including the configurable timeout. The Blueprint supplies 25 seconds.
 
 Configure the platform probe for `/api/v1/health/live`. After publishing
 an approved graph, test authenticated `/api/v1/health/ready` separately.
@@ -69,14 +74,14 @@ disclosure or when audience membership changes.
 
 ## Frontend configuration
 
-In the static-site build set `VITE_API_BASE_URL` to the full HTTPS browser
-API base, such as `https://api.example.org/api/v1`. Build from `frontend`
-with `npm ci && npm run build` and publish only `dist`. No Vite variable
-should contain a secret. Provide the viewer token separately to approved
-testers. They enter it from **Workspace access**. It remains in page
-memory and can be cleared without signing into any external service.
-The initial API challenge reveals no graph data. Do not share a browser
-session between viewers.
+The Blueprint builds React with `VITE_API_BASE_URL=/api/v1` and
+`VITE_ASTRA_FICTIONAL_DEMO=true`. FastAPI serves only the built shell and
+assets publicly, with HTML fallback for SPA navigation. The API keeps
+its production token, host allowlist and request limits. A missing asset
+or API route never receives the SPA shell. No viewer token or credentials
+belong in a Vite variable. Enter the viewer token in **Workspace access**
+after loading the site. Its value stays in page memory.
+
 
 ## Validation and manual approval
 

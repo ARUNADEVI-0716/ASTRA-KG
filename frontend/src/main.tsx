@@ -67,6 +67,9 @@ function App() {
         <div className="health" role="status"><i className={'status-dot ' + health.state} />{health.text}</div>
       </header>
       <main className="main-content" key={accessVersion}>
+        {import.meta.env.VITE_ASTRA_FICTIONAL_DEMO === 'true' && <div className="notice" role="note">
+          Fictional demo graph. Missions, failures, evidence and recommendations are simulated teaching examples.
+        </div>}
         <div className="actions" style={{ marginBottom: accessRequired || accessForm ? 14 : 0 }}>
           {(accessRequired || accessForm || accessVersion > 0) && <button className="button subtle"
             onClick={() => showAccessForm(!accessForm)}>Workspace access</button>}

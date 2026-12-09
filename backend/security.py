@@ -9,10 +9,13 @@ from time import monotonic
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
 
+from .frontend import frontend_path
+
 
 class ApiSecurity:
-    def __init__(self, app, *, token, requests_per_minute, chat_per_minute):
+    def __init__(self, app, *, token, requests_per_minute, chat_per_minute, serve_frontend=False):
         self.app = app
+        self.serve_frontend = serve_frontend
         self.secret = sha256(token.encode()).digest() if token else None
         self.requests = deque()
         self.chat = deque()
@@ -51,7 +54,8 @@ class ApiSecurity:
             await response(scope, receive, secured_send)
 
         path, method = scope["path"], scope["method"]
-        if self.secret is not None and path != "/api/v1/health/live":
+        public_frontend = self.serve_frontend and method in {"GET", "HEAD"} and frontend_path(path)
+        if self.secret is not None and path != "/api/v1/health/live" and not public_frontend:
             headers = Headers(scope=scope)
             supplied = headers.get("authorization", "")
             scheme, _, credential = supplied.partition(" ")
