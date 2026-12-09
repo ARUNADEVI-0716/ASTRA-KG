@@ -17,22 +17,22 @@ services:
         value: /api/v1
       - key: VITE_ASTRA_FICTIONAL_DEMO
         value: "true"
+      - key: VITE_ASTRA_PUBLIC_DEMO
+        value: "true"
       - key: ASTRA_API_SERVE_FRONTEND
         value: "true"
       - key: ASTRA_API_MODE
-        value: production
+        value: public-demo
       - key: ASTRA_API_ENABLE_GEMINI
         value: "false"
       - key: ASTRA_API_QUERY_TIMEOUT
         value: "5"
       - key: ASTRA_API_REQUESTS_PER_MINUTE
-        value: "120"
+        value: "60"
       - key: ASTRA_API_CHAT_PER_MINUTE
-        value: "8"
+        value: "4"
       - key: GEMINI_TIMEOUT_SECONDS
         value: "25"
-      - key: ASTRA_API_ACCESS_TOKEN
-        sync: false
       - key: ASTRA_API_ALLOWED_HOSTS
         sync: false
       - key: ASTRA_API_CORS_ORIGINS

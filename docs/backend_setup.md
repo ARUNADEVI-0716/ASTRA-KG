@@ -37,6 +37,12 @@ settings. Optional settings:
   assistant uses deterministic rendering if Gemini is unavailable or its
   answer plan fails validation.
 
+For the single-service portfolio demo, use `ASTRA_API_MODE=public-demo`
+with frontend serving enabled, an exact host allowlist, empty CORS,
+and no viewer token or Gemini. The demo uses deterministic GraphRAG.
+The token-protected hosted mode remains `ASTRA_API_MODE=production`.
+See [deployment settings](deployment_readiness.md#backend-configuration).
+
 ## Routes
 
 All paths below are relative to `/api/v1`. Use canonical graph identifiers

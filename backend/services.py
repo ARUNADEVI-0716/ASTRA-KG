@@ -35,10 +35,14 @@ class Settings:
     request_limit: int = 120
     chat_limit: int = 8
     serve_frontend: bool = False
+    public_demo: bool = False
 
     def __post_init__(self):
-        if self.production and (not self.hosts or not self.token):
-            raise ConfigError("Production requires an access token and an explicit API host allowlist.")
+        if self.public_demo and (not self.production or not self.serve_frontend or self.token
+                                 or self.enable_gemini or self.cors_origins):
+            raise ConfigError("Public demo requires hosted frontend serving, empty CORS, and no token or Gemini.")
+        if self.production and (not self.hosts or (not self.public_demo and not self.token)):
+            raise ConfigError("Hosted mode requires an API host allowlist. Private production also requires a token.")
         if self.token and not re.fullmatch(r"[A-Za-z0-9_-]{32,200}", self.token):
             raise ConfigError("Use a random URL-safe access token of 32 to 200 characters.")
         if self.production and any(not origin.startswith("https://") for origin in self.cors_origins):
@@ -75,8 +79,8 @@ def load_settings(env_file=ENV_FILE, environment=None):
     if enable not in {"true", "false"}:
         raise ConfigError("ASTRA_API_ENABLE_GEMINI must be true or false.")
     mode = settings.get(KEYS[3], "local")
-    if mode not in {"local", "production"}:
-        raise ConfigError("ASTRA_API_MODE must be local or production.")
+    if mode not in {"local", "production", "public-demo"}:
+        raise ConfigError("ASTRA_API_MODE must be local, production or public-demo.")
     hosts = tuple(part.strip().lower() for part in settings.get(KEYS[5], "").split(",") if part.strip())
     try:
         limits = (int(settings.get(KEYS[6], "120")), int(settings.get(KEYS[7], "8")))
@@ -85,8 +89,9 @@ def load_settings(env_file=ENV_FILE, environment=None):
     serve_frontend = settings.get(KEYS[8], "false").casefold()
     if serve_frontend not in {"true", "false"}:
         raise ConfigError("ASTRA_API_SERVE_FRONTEND must be true or false.")
-    return Settings(Path(env_file), origins, timeout, enable == "true", mode == "production",
-                    settings.get(KEYS[4], ""), hosts, *limits, serve_frontend == "true")
+    return Settings(Path(env_file), origins, timeout, enable == "true", mode != "local",
+                    settings.get(KEYS[4], ""), hosts, *limits, serve_frontend == "true",
+                    public_demo=mode == "public-demo")
 
 
 @dataclass

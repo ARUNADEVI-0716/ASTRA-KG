@@ -24,14 +24,11 @@ Render Free has ephemeral storage and may sleep after inactivity.
 
 ## Backend configuration
 
-Use the server variables in `deploy/backend.env.example`. Generate a
-random viewer token privately with Python's `secrets.token_urlsafe(32)`
-and store it in the backend secret manager. Use the database provider's
-verified TLS URI, separate admin and read-only runtime credentials where
-supported, and the exact frontend HTTPS origin and API host names.
-Where the database plan cannot restrict a runtime credential to read
-access, keep all admin-only data in a different graph and review the
-credential risk before enabling shared access.
+Use `deploy/backend.env.example` and the server environment. Point
+the public service exclusively at the separately approved fictional
+AuraDB database with a verified TLS URI. Use a separate runtime account
+with read-only database privileges where the Aura tier supports it.
+Never point a public deployment at the development graph.
 
 The repository-root [Render Blueprint](../render.yaml) configures one Free
 Python Web Service with Python 3.11.14 and Node 24.22.1 selected. The
@@ -45,42 +42,41 @@ python -m pip install -r requirements.txt && cd frontend && npm ci --include=dev
 python -m uvicorn backend.app:create_app --factory --host 0.0.0.0 --port "$PORT" --workers 1 --limit-concurrency 12 --no-access-log
 ```
 
-Render supplies `PORT`. Enter `ASTRA_API_ACCESS_TOKEN`,
-`ASTRA_API_ALLOWED_HOSTS` (include the actual Render hostname), and
+Render supplies `PORT`. In the service environment, enter
+`ASTRA_API_ALLOWED_HOSTS` (include the actual Render hostname) and
 `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD`, and `NEO4J_DATABASE`
-in the service environment. Keep the existing Aura demo database
-configuration. The Blueprint enables production and frontend serving,
-sets the hosted limits, leaves CORS empty for same-origin use, and keeps
-Gemini disabled. Existing opt-in Gemini settings remain server-side,
-including the configurable timeout. The Blueprint supplies 25 seconds.
+for the fictional Aura instance. Keep credentials server-side.
+The Blueprint sets `ASTRA_API_MODE=public-demo`,
+`ASTRA_API_SERVE_FRONTEND=true`, `ASTRA_API_ENABLE_GEMINI=false`, and
+empty `ASTRA_API_CORS_ORIGINS`. Do not set `ASTRA_API_ACCESS_TOKEN` in
+this mode. Incompatible public settings fail at startup. Use the
+platform liveness probe `/api/v1/health/live` and check
+`/api/v1/health/ready` separately.
 
-Configure the platform probe for `/api/v1/health/live`. After publishing
-an approved graph, test authenticated `/api/v1/health/ready` separately.
-Do not expose Bolt from the local development machine. Put HTTP behind
-the platform TLS edge. Configure edge request-size, connection and
-anonymous rate controls appropriate to the host.
+Public-demo mode exposes the read-only API anonymously. It requires a
+host allowlist and rejects foreign browser origins. API documentation
+stays disabled and POST bodies are capped at 16 KiB. One worker admits
+up to 60 API requests per minute, including at most four chat requests,
+with a server concurrency limit of 12. These are shared process-wide
+limits, independent of IP or forwarded headers. They reset on restart
+and protect capacity, without guaranteeing each viewer a quota. The
+cheap liveness probe and static assets bypass API admission. Configure
+platform edge limits if traffic grows. Chat uses deterministic GraphRAG.
 
-Production mode requires the explicit host allowlist and bearer token,
-disables interactive API documentation, caps POST bodies at 16 KiB, and
-accepts only the configured HTTPS cross-origins. All API routes except the
-minimal liveness check require authentication. Hosted API replies are
-marked non-cacheable. The default admission caps are 120 authenticated
-requests and eight chat requests per minute per process. These are shared
-quotas across viewers, reset on restart, and do not rely on client IP or
-forwarded headers. This is a small trusted demo access scheme. Use a
-managed identity gate and shared rate limiting before admitting public
-users or scaling beyond one process. Rotate the shared token after
-disclosure or when audience membership changes.
+For private access, set `ASTRA_API_MODE=production`, create a random
+URL-safe `ASTRA_API_ACCESS_TOKEN` server-side and rebuild with
+`VITE_ASTRA_PUBLIC_DEMO=false`. Enter the token via **Workspace access**.
+Private mode retains the token check and can use configured HTTPS CORS
+origins and optional Gemini. Keep secrets out of frontend variables.
 
 ## Frontend configuration
 
-The Blueprint builds React with `VITE_API_BASE_URL=/api/v1` and
-`VITE_ASTRA_FICTIONAL_DEMO=true`. FastAPI serves only the built shell and
-assets publicly, with HTML fallback for SPA navigation. The API keeps
-its production token, host allowlist and request limits. A missing asset
-or API route never receives the SPA shell. No viewer token or credentials
-belong in a Vite variable. Enter the viewer token in **Workspace access**
-after loading the site. Its value stays in page memory.
+The public Blueprint sets `VITE_API_BASE_URL=/api/v1`,
+`VITE_ASTRA_FICTIONAL_DEMO=true`, and `VITE_ASTRA_PUBLIC_DEMO=true`.
+All six workspaces share the same origin and display the fictional-data
+notice. No viewer-token entry is required. The app serves the built
+shell and assets, with HTML fallback for workspace navigation. Missing
+assets and API routes keep their normal error responses.
 
 
 ## Validation and manual approval

@@ -11,6 +11,8 @@ import './styles.css'
 
 const GraphPage = lazy(() => import('./Graph').then((module) => ({ default: module.GraphPage })))
 
+const publicDemo = import.meta.env.VITE_ASTRA_PUBLIC_DEMO === 'true'
+
 const navigation: { id: IconName; label: string }[] = [
   { id: 'dashboard', label: 'Overview' }, { id: 'missions', label: 'Mission Explorer' },
   { id: 'graph', label: 'Knowledge Graph' }, { id: 'intelligence', label: 'Engineering Intelligence' },
@@ -39,7 +41,7 @@ function App() {
         }
       } catch (error) {
         if (active) {
-          const required = error instanceof ApiError && error.status === 401
+          const required = !publicDemo && error instanceof ApiError && error.status === 401
           setAccessRequired(required)
           setHealth({ state: 'error', text: required ? 'Access required' : 'Backend unavailable' })
         }
@@ -71,10 +73,10 @@ function App() {
           Fictional demo graph. Missions, failures, evidence and recommendations are simulated teaching examples.
         </div>}
         <div className="actions" style={{ marginBottom: accessRequired || accessForm ? 14 : 0 }}>
-          {(accessRequired || accessForm || accessVersion > 0) && <button className="button subtle"
+          {!publicDemo && (accessRequired || accessForm || accessVersion > 0) && <button className="button subtle"
             onClick={() => showAccessForm(!accessForm)}>Workspace access</button>}
         </div>
-        {accessForm && <form className="panel inline-form wrap" onSubmit={(event) => {
+        {!publicDemo && accessForm && <form className="panel inline-form wrap" onSubmit={(event) => {
           event.preventDefault()
           const form = event.currentTarget
           setViewerToken(String(new FormData(form).get('token') ?? ''))
