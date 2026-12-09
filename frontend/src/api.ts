@@ -21,9 +21,11 @@ export type Intelligence = { items: IntelItem[]; gaps: string[] }
 export type Feature = 'patterns' | 'advisor' | 'checklist' | 'temporal' | 'technology' | 'impact' | 'uncertainty'
 
 const root = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '')
+let viewerToken = ''
+export function setViewerToken(value: string) { viewerToken = value.trim() }
 export class ApiError extends Error {
   choices: Node[]
-  constructor(message: string, choices: Node[] = []) { super(message); this.choices = choices }
+  constructor(message: string, choices: Node[] = [], readonly status = 0) { super(message); this.choices = choices }
 }
 async function request<T>(route: string, params?: Record<string, string | number | string[] | undefined>, body?: object): Promise<T> {
   const query = new URLSearchParams()
@@ -31,16 +33,23 @@ async function request<T>(route: string, params?: Record<string, string | number
     if (Array.isArray(value)) value.forEach((item) => query.append(key, item))
     else if (value !== undefined && value !== '') query.set(key, String(value))
   }
+  const endpoint = new URL(root + route + (query.size ? '?' + query : ''), window.location.href)
+  if (viewerToken && (endpoint.protocol !== 'https:' && !(endpoint.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(endpoint.hostname)))) {
+    throw new ApiError('Workspace access tokens require an HTTPS API endpoint.')
+  }
+  const headers = new Headers()
+  if (body) headers.set('Content-Type', 'application/json')
+  if (viewerToken && route !== '/health/live') headers.set('Authorization', 'Bearer ' + viewerToken)
   let res: Response
   try {
-    res = await fetch(root + route + (query.size ? '?' + query : ''), {
-      signal: AbortSignal.timeout(30000), ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}),
+    res = await fetch(endpoint, {
+      signal: AbortSignal.timeout(30000), redirect: 'error', headers, ...(body ? { method: 'POST', body: JSON.stringify(body) } : {}),
     })
   } catch {
     throw new ApiError('Backend unavailable. Check that the local API is running, then retry.')
   }
   const payload = await res.json().catch(() => null)
-  if (!res.ok || !payload) throw new ApiError(payload?.error?.message ?? 'Backend unavailable or returned an invalid response.', payload?.error?.details?.matches)
+  if (!res.ok || !payload) throw new ApiError(payload?.error?.message ?? 'Backend unavailable or returned an invalid response.', payload?.error?.details?.matches, res.status)
   return payload as T
 }
 const id = encodeURIComponent

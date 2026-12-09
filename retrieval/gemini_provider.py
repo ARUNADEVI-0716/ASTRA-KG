@@ -11,7 +11,7 @@ from knowledge_graph.config import ConfigError, ENV_FILE, read_env
 
 
 HOST = "generativelanguage.googleapis.com"
-KEYS = ("GEMINI_API_KEY", "GEMINI_MODEL")
+KEYS = ("GEMINI_API_KEY", "GEMINI_MODEL", "GEMINI_TIMEOUT_SECONDS")
 
 
 class ProviderError(RuntimeError):
@@ -68,7 +68,12 @@ def gemini_from_env(path=ENV_FILE, environment=None):
     environment = environ if environment is None else environment
     settings = read_env(Path(path), keys=KEYS)
     settings.update({key: environment[key] for key in KEYS if key in environment})
-    key, model = (settings.get(name, "").strip() for name in KEYS)
+    key = settings.get("GEMINI_API_KEY", "").strip()
+    model = settings.get("GEMINI_MODEL", "").strip()
     if not key or key == "your_gemini_api_key" or not model:
         return None
-    return GeminiProvider(key, model)
+    try:
+        timeout = int(settings.get("GEMINI_TIMEOUT_SECONDS", "").strip() or "10")
+    except ValueError:
+        raise ConfigError("GEMINI_TIMEOUT_SECONDS must be an integer from 1 to 30.") from None
+    return GeminiProvider(key, model, timeout=timeout)

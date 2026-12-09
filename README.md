@@ -58,6 +58,8 @@ Milestone 7 exposes the graph, evidence, engineering intelligence and GraphRAG s
 
 Milestone 8 adds a React and TypeScript workspace for mission exploration, graph visualization, engineering intelligence, cited chat, and evidence review. It consumes the existing versioned API. See the [frontend setup guide](docs/frontend_setup.md) for local startup and API coverage.
 
+Milestone 9 adds opt-in hosted API access controls, rate limits, and a configurable Gemini timeout. See the [deployment readiness guide](docs/deployment_readiness.md) for secrets, hosting trade-offs, and approvals.
+
 ## Planned capabilities
 
 1. Explore missions through an interactive knowledge graph.

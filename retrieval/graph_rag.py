@@ -160,6 +160,20 @@ class GraphRAGAssistant:
         identifiers = tuple(dict.fromkeys(resolved))
         if intent == "uncertainty" and (explicit_claim or explicit_graph):
             identifiers = ((explicit_claim or explicit_graph)[0],)
+        if intent == "path" and not follow_up and len(identifiers) == 1 and not catalog_result.metadata.truncated:
+            named_pair = re.fullmatch(r'(?:what path connects|what is the path between)\s+(.+?)\s+and\s+(.+?)\??',
+                                      question.strip(), re.I)
+            if named_pair and all(3 <= len(part.strip(' "')) <= 160 for part in named_pair.groups()):
+                missing = [part.strip(' "') for part in named_pair.groups() if not mentions(part, catalog)]
+                if len(missing) == 1:
+                    resolved_endpoint = self.queries.profile(missing[0])
+                    if resolved_endpoint.status == "not_found" and not resolved_endpoint.metadata.truncated:
+                        return stop("abstained", "The graph could not resolve one named endpoint. No path was evaluated.",
+                                    Context(identifiers, intent, field))
+                    if resolved_endpoint.status == "ok":
+                        first, second = named_pair.groups()
+                        endpoint_id = resolved_endpoint.data["entity"].node_id
+                        identifiers = (endpoint_id, identifiers[0]) if not mentions(first, catalog) else (identifiers[0], endpoint_id)
         if not MIN_ENTITIES.get(intent, 1) <= len(identifiers) <= MAX_ENTITIES.get(intent, 1):
             return stop("clarification", "Please specify the required canonical entity names or IDs.",
                         Context(identifiers, intent, field, awaiting_entities=True))

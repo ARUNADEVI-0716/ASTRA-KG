@@ -93,6 +93,8 @@ configured key and model.
 
 The bounded live answer-grounding benchmark passed **14 of 16 cases** using local deterministic generation against a development graph. One path result was partial because retrieval was capped. One unresolved endpoint prompted clarification where the benchmark expected abstention. Gemini validation is mocked. Embedding retrieval is not implemented. The benchmark inputs and live outputs are excluded from this checkout.
 
+M9 validated Gemini with fictional content. Configure `GEMINI_TIMEOUT_SECONDS` from 1 to 30 seconds. The local default is 10 seconds and 25 seconds was validated. See the [deployment guide](deployment_readiness.md#validation-summary).
+
 ## Publication manifest
 
 Eligible for review are `retrieval/graph_rag.py`, `retrieval/graph_rag_cli.py`,

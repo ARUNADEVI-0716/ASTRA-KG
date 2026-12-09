@@ -1,12 +1,15 @@
 """Synthetic and provider-mocked GraphRAG contract tests."""
 
 from dataclasses import replace
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import json
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
 from knowledge_graph.query_models import GraphEdge, GraphNode, GraphPath, QueryMetadata, QueryResponse
-from retrieval.gemini_provider import GeminiProvider
+from knowledge_graph.config import ConfigError
+from retrieval.gemini_provider import GeminiProvider, gemini_from_env
 from retrieval.graph_rag import GraphRAGAssistant
 from retrieval.rag_evaluation import evaluate
 from retrieval.rag_routing import Context, detect, relevance
@@ -173,3 +176,23 @@ class GraphRAGTests(TestCase):
         with self.assertRaises(ValueError):
             GraphRAGAssistant(self.queries).answer("Fixture Alpha", Context(intent="__class__", awaiting_entities=True))
         self.queries.entity_catalog.assert_not_called()
+
+    def test_explicit_missing_path_endpoint_abstains_without_traversal(self):
+        self.queries.profile.side_effect = None
+        self.queries.profile.return_value = result({"matches": []}, "not_found")
+        answer = GraphRAGAssistant(self.queries).answer("What path connects Fixture Alpha and Unknown Relay?")
+        self.assertEqual(answer.status, "abstained")
+        self.assertIn("No path was evaluated", answer.answer)
+        self.queries.path.assert_not_called()
+
+
+    def test_gemini_timeout_from_file_and_environment(self):
+        with TemporaryDirectory() as directory:
+            env_file = Path(directory) / "fixture.env"
+            env_file.write_text("GEMINI_API_KEY=fixture-key\nGEMINI_MODEL=gemini-fixture\n"
+                                "GEMINI_TIMEOUT_SECONDS=25\n", encoding="utf-8")
+            self.assertEqual(gemini_from_env(env_file, environment={}).timeout, 25)
+            self.assertEqual(gemini_from_env(env_file, environment={"GEMINI_TIMEOUT_SECONDS": "12"}).timeout, 12)
+            for value in ("0", "31", "invalid"):
+                with self.subTest(value=value), self.assertRaises(ConfigError):
+                    gemini_from_env(env_file, environment={"GEMINI_TIMEOUT_SECONDS": value})

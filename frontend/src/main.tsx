@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { api } from './api'
+import { api, ApiError, setViewerToken } from './api'
 import { ChatPage } from './Chat'
 import { Dashboard } from './Dashboard'
 import { EvidencePage } from './Evidence'
@@ -24,21 +24,31 @@ function App() {
     window.addEventListener('hashchange', update)
     return () => window.removeEventListener('hashchange', update)
   }, [])
+  const [accessVersion, refreshAccess] = useState(0)
+  const [accessForm, showAccessForm] = useState(false)
+  const [accessRequired, setAccessRequired] = useState(false)
   useEffect(() => {
     let active = true
     async function check() {
       try {
         await api.live()
-        const ready = await api.ready().catch(() => null)
-        if (active) setHealth(ready ? { state: 'ready', text: 'Backend connected' } : { state: 'error', text: 'Graph unavailable' })
-      } catch {
-        if (active) setHealth({ state: 'error', text: 'Backend offline' })
+        await api.ready()
+        if (active) {
+          setAccessRequired(false)
+          setHealth({ state: 'ready', text: 'Backend connected' })
+        }
+      } catch (error) {
+        if (active) {
+          const required = error instanceof ApiError && error.status === 401
+          setAccessRequired(required)
+          setHealth({ state: 'error', text: required ? 'Access required' : 'Backend unavailable' })
+        }
       }
     }
     void check()
     const timer = window.setInterval(() => void check(), 30000)
     return () => { active = false; window.clearInterval(timer) }
-  }, [])
+  }, [accessVersion])
   const info = navigation.find((item) => item.id === location.page)
   const key = location.params.toString()
   const kind = location.params.get('kind')
@@ -56,7 +66,25 @@ function App() {
       <header className="topbar"><div><span className="muted">Workspace</span><span className="crumb">/</span><strong>{info?.label ?? 'Page not found'}</strong></div>
         <div className="health" role="status"><i className={'status-dot ' + health.state} />{health.text}</div>
       </header>
-      <main className="main-content">
+      <main className="main-content" key={accessVersion}>
+        <div className="actions" style={{ marginBottom: accessRequired || accessForm ? 14 : 0 }}>
+          {(accessRequired || accessForm || accessVersion > 0) && <button className="button subtle"
+            onClick={() => showAccessForm(!accessForm)}>Workspace access</button>}
+        </div>
+        {accessForm && <form className="panel inline-form wrap" onSubmit={(event) => {
+          event.preventDefault()
+          const form = event.currentTarget
+          setViewerToken(String(new FormData(form).get('token') ?? ''))
+          form.reset()
+          showAccessForm(false)
+          refreshAccess((current) => current + 1)
+        }}>
+          <label>Workspace access token<input name="token" type="password" autoComplete="off" maxLength={200} required /></label>
+          <button className="button primary">Unlock</button>
+          <button className="button subtle" type="button" onClick={() => {
+            setViewerToken(''); showAccessForm(false); refreshAccess((current) => current + 1)
+          }}>Clear access</button>
+        </form>}
         {location.page === 'dashboard' && <Dashboard />}
         {location.page === 'missions' && <Missions key={key} initial={location.params.get('entity') ?? ''} />}
         {location.page === 'graph' && <Suspense fallback={<p className="empty loading" role="status">Loading graph workspace…</p>}><GraphPage key={key} initial={location.params.get('entity') ?? ''} initialTarget={location.params.get('target') ?? ''} /></Suspense>}

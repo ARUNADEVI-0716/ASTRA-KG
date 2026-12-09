@@ -7,6 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, FastAPI, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
@@ -15,6 +16,7 @@ from knowledge_graph.connection import DatabaseError
 from retrieval.rag_routing import Context
 
 from . import models as m
+from .security import ApiSecurity
 from .services import Services, load_settings, open_services
 
 
@@ -184,11 +186,18 @@ def create_app(settings=None, *, service_context=open_services):
                 del application.state.services
 
     app = FastAPI(title="ASTRA-KG API", version="1.0.0", lifespan=lifespan,
+                  openapi_url=None if settings.production else "/openapi.json",
+                  docs_url=None if settings.production else "/docs",
+                  redoc_url=None if settings.production else "/redoc",
                   description="Read-only mission intelligence, provenance and evidence-grounded assistance.")
     app.include_router(router)
+    app.add_middleware(ApiSecurity, token=settings.token, requests_per_minute=settings.request_limit,
+                       chat_per_minute=settings.chat_limit)
     if settings.cors_origins:
         app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins),
-                           allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+                           allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
+    if settings.hosts:
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(settings.hosts), www_redirect=False)
 
     @app.exception_handler(ApiProblem)
     async def known_problem(request, exc):
